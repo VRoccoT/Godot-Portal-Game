@@ -22,6 +22,9 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 0)
 [node name="Camera3D" type="Camera3D" parent="CameraPivot" unique_id=1324746841]
 cull_mask = 1048573
 
+[node name="PontoSegurar" type="Marker3D" parent="CameraPivot/Camera3D" unique_id=1712013204]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.19999999, -2)
+
 [node name="PortalRayCast" type="RayCast3D" parent="CameraPivot/Camera3D" unique_id=1678605973]
 target_position = Vector3(0, 0, -50)
 

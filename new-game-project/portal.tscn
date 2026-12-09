@@ -13,6 +13,9 @@ shader = ExtResource("2_ef3v5")
 shader_parameter/portal_texture = SubResource("ViewportTexture_6r214")
 shader_parameter/portal_ativo = false
 shader_parameter/cor_fechado = Color(0.35, 0.35, 0.35, 1)
+shader_parameter/correcao_contraste = 2.55
+shader_parameter/cor_borda = Color(0, 0.65, 1, 1)
+shader_parameter/largura_borda = 0.06
 
 [sub_resource type="PlaneMesh" id="PlaneMesh_ggrw3"]
 size = Vector2(2, 3.5)
@@ -27,17 +30,18 @@ sky_material = SubResource("ProceduralSkyMaterial_num3o")
 background_mode = 2
 sky = SubResource("Sky_8p6ll")
 ambient_light_energy = 1.5
-tonemap_mode = 3
 tonemap_exposure = 1.2
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_ggrw3"]
-size = Vector3(2, 3.5, 0.5)
+size = Vector3(2, 3.5, 2.2)
 
 [node name="Portal" type="Node3D" unique_id=213219110]
 script = ExtResource("1_0r486")
 
 [node name="TelaPortal" type="MeshInstance3D" parent="." unique_id=1240422904]
 material_overlay = SubResource("ShaderMaterial_0r486")
+cast_shadow = 0
+gi_mode = 0
 mesh = SubResource("PlaneMesh_ggrw3")
 
 [node name="SubViewport" type="SubViewport" parent="." unique_id=921408416]

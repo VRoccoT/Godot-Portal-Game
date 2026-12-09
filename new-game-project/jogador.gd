@@ -3,6 +3,11 @@ extends CharacterBody3D
 const SPEED = 5.0
 const JUMP_VELOCITY = 4.5
 const MOUSE_SENSITIVITY = 0.003
+const VELOCIDADE_MAXIMA = 25.0
+
+var velocidade_anterior: Vector3 = Vector3.ZERO
+var objeto_segurado: RigidBody3D = null
+var portal_onde_bloco_esta: Node3D = null # Guarda o portal de saída caso o bloco tenha sido empurrado para o outro lado
 
 @export var portal_a: Node3D
 @export var portal_b: Node3D
@@ -10,6 +15,7 @@ const MOUSE_SENSITIVITY = 0.003
 @onready var camera_pivot: Node3D = $CameraPivot
 @onready var camera: Camera3D = $CameraPivot/Camera3D
 @onready var raycast: RayCast3D = $CameraPivot/Camera3D/PortalRayCast
+@onready var PontoSegurar: Marker3D = $CameraPivot/Camera3D/PontoSegurar
 
 func _ready() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
@@ -33,6 +39,13 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("limpar_portais"):
 		_desativar_portais()
 
+	# Tecla E: Pega ou solta o bloco
+	if event.is_action_pressed("interagir") and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+		if objeto_segurado:
+			_soltar_objeto()
+		else:
+			_tentar_pegar_objeto()
+
 	# Disparo da Portal Gun (Botão Esquerdo = Portal A | Botão Direito = Portal B)
 	if event is InputEventMouseButton and event.pressed and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		if event.button_index == MOUSE_BUTTON_LEFT:
@@ -40,32 +53,115 @@ func _unhandled_input(event: InputEvent) -> void:
 		elif event.button_index == MOUSE_BUTTON_RIGHT:
 			_atirar_portal(portal_b)
 
+func _tentar_pegar_objeto() -> void:
+	if raycast.is_colliding():
+		var alvo := raycast.get_collider()
+		if alvo is RigidBody3D and alvo.is_in_group("carregavel"):
+			if global_position.distance_to(alvo.global_position) <= 3.5:
+				objeto_segurado = alvo
+				portal_onde_bloco_esta = null
+				objeto_segurado.set_meta("sendo_segurado", true)
+				objeto_segurado.gravity_scale = 0.0
+				objeto_segurado.angular_damp = 10.0
+				# Impede que o bloco bloqueie o passo do jogador ao entrar de frente no portal
+				add_collision_exception_with(objeto_segurado)
+				objeto_segurado.add_collision_exception_with(self)
+
+func _soltar_objeto() -> void:
+	if is_instance_valid(objeto_segurado):
+		objeto_segurado.set_meta("sendo_segurado", false)
+		objeto_segurado.gravity_scale = 1.0
+		objeto_segurado.angular_damp = 0.0
+		# Restaura a colisão normal entre jogador e bloco ao soltar
+		remove_collision_exception_with(objeto_segurado)
+		objeto_segurado.remove_collision_exception_with(self)
+	objeto_segurado = null
+	portal_onde_bloco_esta = null
+
 func _desativar_portais() -> void:
-	if portal_a:
-		portal_a.visible = false
-	if portal_b:
-		portal_b.visible = false
+	for p in [portal_a, portal_b]:
+		if p:
+			if p.has_method("_garantir_colisao_restaurada"):
+				p._garantir_colisao_restaurada(self)
+			if "parede_apoiada" in p:
+				p.parede_apoiada = null
+			if "jogador_na_area" in p:
+				p.jogador_na_area = null
+			p.visible = false
 
 func _atirar_portal(portal_alvo: Node3D) -> void:
 	if not portal_alvo or not raycast.is_colliding():
 		return
 
 	var ponto_impacto: Vector3 = raycast.get_collision_point()
-	var normal_parede: Vector3 = raycast.get_collision_normal()
+	var normal_parede: Vector3 = raycast.get_collision_normal().normalized()
+	var colisor_atingido := raycast.get_collider() as CollisionObject3D
+
+	# Define o vetor "Up" (para cima) local do portal conforme a superfície atingida
+	var vetor_up: Vector3 = Vector3.UP
+	if abs(normal_parede.y) > 0.9:
+		vetor_up = -global_transform.basis.z
+		vetor_up.y = 0
+		vetor_up = vetor_up.normalized() if vetor_up.length_squared() > 0.001 else Vector3.FORWARD
+
+	# Calcula os eixos locais do portal na superfície: direita (X) e cima (Y)
+	var eixo_direita: Vector3 = vetor_up.cross(normal_parede).normalized()
+	var eixo_cima: Vector3 = normal_parede.cross(eixo_direita).normalized()
+
+	# Origem de teste levemente desencostada da superfície (0.15m) para os raios laterais correrem livres
+	var origem_teste: Vector3 = ponto_impacto + (normal_parede * 0.15)
+	var space_state := get_world_3d().direct_space_state
+	var ajuste_posicao: Vector3 = Vector3.ZERO
+
+	# Testa as 4 bordas do retângulo do portal (largura 2.0m -> meia 1.0m | altura 3.5m -> meia 1.75m)
+	var checagens := [
+		{ "dir": eixo_direita, "raio": 1.02 },
+		{ "dir": -eixo_direita, "raio": 1.02 },
+		{ "dir": eixo_cima, "raio": 1.77 },
+		{ "dir": -eixo_cima, "raio": 1.77 }
+	]
+
+	for c in checagens:
+		var dir: Vector3 = c["dir"]
+		var raio: float = c["raio"]
+		var query := PhysicsRayQueryParameters3D.create(origem_teste, origem_teste + dir * raio)
+		query.exclude = [self]
+		if is_instance_valid(objeto_segurado):
+			query.exclude.append(objeto_segurado)
+		
+		var hit: Dictionary = space_state.intersect_ray(query)
+		if not hit.is_empty():
+			var dist_encontrada: float = origem_teste.distance_to(hit.position)
+			ajuste_posicao -= dir * (raio - dist_encontrada)
+
+	var nova_posicao: Vector3 = ponto_impacto + ajuste_posicao + (normal_parede * 0.05)
+
+	# Verifica se o OUTRO portal já está visível e se a posição ajustada sobrepõe ele
+	var outro_portal: Node3D = portal_b if portal_alvo == portal_a else portal_a
+	if outro_portal and outro_portal.visible:
+		var normal_outro: Vector3 = outro_portal.global_transform.basis.z.normalized()
+		if normal_parede.dot(normal_outro) > 0.8:
+			var pos_no_outro: Vector3 = outro_portal.to_local(nova_posicao)
+			if abs(pos_no_outro.x) < 2.1 and abs(pos_no_outro.y) < 3.6 and abs(pos_no_outro.z) < 0.5:
+				return
+
+	# Restaura a colisão e limpa estado antes de mover o portal para o novo local
+	if portal_alvo.has_method("_garantir_colisao_restaurada"):
+		portal_alvo._garantir_colisao_restaurada(self)
+	if "jogador_na_area" in portal_alvo:
+		portal_alvo.jogador_na_area = null
+
+	if "parede_apoiada" in portal_alvo and portal_alvo.parede_apoiada:
+		remove_collision_exception_with(portal_alvo.parede_apoiada)
+
+	if "parede_apoiada" in portal_alvo:
+		portal_alvo.parede_apoiada = colisor_atingido
 
 	portal_alvo.visible = true
-	
-	# Evita que a base do portal afunde no chão
-	if abs(normal_parede.y) < 0.5:
-		ponto_impacto.y = max(ponto_impacto.y, 1.75)
+	portal_alvo.global_position = nova_posicao
 
-	portal_alvo.global_position = ponto_impacto + (normal_parede * 0.05)
-
-	if normal_parede.is_equal_approx(Vector3.UP) or normal_parede.is_equal_approx(Vector3.DOWN):
-		var frente_jogador: Vector3 = -global_transform.basis.z
-		portal_alvo.look_at(portal_alvo.global_position - normal_parede, frente_jogador)
-	else:
-		portal_alvo.look_at(portal_alvo.global_position - normal_parede, Vector3.UP)
+	# Alinha a frente (+Z) do portal com a normal da superfície
+	portal_alvo.look_at(portal_alvo.global_position - normal_parede, vetor_up)
 
 func _physics_process(delta: float) -> void:
 	# Gravidade
@@ -76,15 +172,127 @@ func _physics_process(delta: float) -> void:
 	if Input.is_action_just_pressed("ui_accept") and is_on_floor():
 		velocity.y = JUMP_VELOCITY
 
-	# Movimentação usando exclusivamente as ações WASD configuradas no Input Map
+	# Direção desejada pelo jogador (WASD)
 	var input_dir := Input.get_vector("mover_esquerda", "mover_direita", "mover_frente", "mover_tras")
 	var direction := (transform.basis * Vector3(input_dir.x, 0, input_dir.y)).normalized()
 	
-	if direction:
-		velocity.x = direction.x * SPEED
-		velocity.z = direction.z * SPEED
+	if is_on_floor():
+		if direction:
+			velocity.x = direction.x * SPEED
+			velocity.z = direction.z * SPEED
+		else:
+			velocity.x = move_toward(velocity.x, 0, SPEED)
+			velocity.z = move_toward(velocity.z, 0, SPEED)
 	else:
-		velocity.x = move_toward(velocity.x, 0, SPEED)
-		velocity.z = move_toward(velocity.z, 0, SPEED)
+		var air_control: float = 12.0 * delta
+		if direction:
+			var target_vel_x: float = direction.x * SPEED
+			var target_vel_z: float = direction.z * SPEED
+			
+			if Vector2(velocity.x, velocity.z).length() <= SPEED:
+				velocity.x = move_toward(velocity.x, target_vel_x, air_control)
+				velocity.z = move_toward(velocity.z, target_vel_z, air_control)
+			else:
+				velocity.x += direction.x * air_control * 0.5
+				velocity.z += direction.z * air_control * 0.5
+		else:
+			velocity.x = move_toward(velocity.x, 0, 0.5 * delta)
+			velocity.z = move_toward(velocity.z, 0, 0.5 * delta)
 
+	# Trava o vetor velocidade no limite máximo (Velocidade Terminal)
+	if velocity.length() > VELOCIDADE_MAXIMA:
+		velocity = velocity.normalized() * VELOCIDADE_MAXIMA
+
+	# Puxa o bloco segurado suavemente até o PontoSegurar (indo e voltando através dos portais)
+	if is_instance_valid(objeto_segurado):
+		var resultado_alvo: Dictionary = _calcular_destino_segurar_atraves_de_portais()
+		var destino: Vector3 = resultado_alvo["destino"]
+		var portal_atravessado: Node3D = resultado_alvo["portal_entrada"]
+
+		# Caso 1 (IDA): O PontoSegurar cruzou para o outro lado do portal -> envia o bloco para o portal de saída
+		if portal_atravessado != null:
+			if portal_onde_bloco_esta != portal_atravessado.outro_portal and not objeto_segurado.get_meta("recem_teletransportado_portal", false):
+				objeto_segurado.set_meta("recem_teletransportado_portal", true)
+				objeto_segurado.global_position = destino
+				objeto_segurado.linear_velocity = Vector3.ZERO
+				portal_onde_bloco_esta = portal_atravessado.outro_portal
+				get_tree().create_timer(0.15).timeout.connect(func():
+					if is_instance_valid(objeto_segurado):
+						objeto_segurado.set_meta("recem_teletransportado_portal", false)
+				)
+		# Caso 2 (VOLTA): Você recuou e o PontoSegurar voltou para o seu lado, mas o bloco ainda está no outro portal -> traz de volta!
+		elif portal_onde_bloco_esta != null and not objeto_segurado.get_meta("recem_teletransportado_portal", false):
+			objeto_segurado.set_meta("recem_teletransportado_portal", true)
+			objeto_segurado.global_position = destino
+			objeto_segurado.linear_velocity = Vector3.ZERO
+			portal_onde_bloco_esta = null
+			get_tree().create_timer(0.15).timeout.connect(func():
+				if is_instance_valid(objeto_segurado):
+					objeto_segurado.set_meta("recem_teletransportado_portal", false)
+			)
+
+		var diferenca: Vector3 = destino - objeto_segurado.global_position
+		# Só solta por distância se o bloco NÃO estiver atravessando entre portais
+		if diferenca.length() > 5.0 and portal_onde_bloco_esta == null and not objeto_segurado.get_meta("recem_teletransportado_portal", false):
+			_soltar_objeto()
+		else:
+			objeto_segurado.linear_velocity = diferenca * 18.0
+			var rot_alvo := Basis.looking_at(-camera.global_transform.basis.z, Vector3.UP)
+			objeto_segurado.global_transform.basis = objeto_segurado.global_transform.basis.slerp(rot_alvo, 10.0 * delta)
+	else:
+		objeto_segurado = null
+		portal_onde_bloco_esta = null
+
+	# Salva a velocidade antes da colisão com o piso/parede
+	velocidade_anterior = velocity
 	move_and_slide()
+
+func _calcular_destino_segurar_atraves_de_portais() -> Dictionary:
+	var origem_olhos: Vector3 = camera.global_position
+	var destino_ideal: Vector3 = PontoSegurar.global_position if is_instance_valid(PontoSegurar) else (origem_olhos + (-camera.global_transform.basis.z * 2.0))
+	var dir_segurar: Vector3 = destino_ideal - origem_olhos
+	var dist_total: float = dir_segurar.length()
+
+	if dist_total < 0.01:
+		return { "destino": destino_ideal, "portal_entrada": null }
+
+	var dir_norm: Vector3 = dir_segurar / dist_total
+	var space_state := get_world_3d().direct_space_state
+	var query := PhysicsRayQueryParameters3D.create(origem_olhos, destino_ideal)
+	query.exclude = [self, objeto_segurado]
+	var hit: Dictionary = space_state.intersect_ray(query)
+
+	if hit.is_empty():
+		return { "destino": destino_ideal, "portal_entrada": null }
+
+	# Verifica se o raio bateu dentro da área aberta de um portal ativo
+	for p in [portal_a, portal_b]:
+		if p and p.visible and "outro_portal" in p and p.outro_portal and p.outro_portal.visible:
+			if "parede_apoiada" in p and p.parede_apoiada == hit.collider:
+				var pos_local_hit: Vector3 = p.to_local(hit.position)
+				if abs(pos_local_hit.x) < 0.90 and abs(pos_local_hit.y) < 1.65:
+					var outro: Node3D = p.outro_portal
+					var dist_percorrida: float = origem_olhos.distance_to(hit.position)
+					var dist_restante: float = max(0.55, dist_total - dist_percorrida)
+
+					# Transforma o ponto de impacto e a direção do olhar para o portal de saída
+					var pos_saida_base: Vector3 = outro.to_global(Vector3(-pos_local_hit.x, pos_local_hit.y, 0.0))
+					var dir_local_portal: Vector3 = p.global_transform.basis.inverse() * dir_norm
+					dir_local_portal = dir_local_portal.rotated(Vector3.UP, PI)
+					var dir_saida: Vector3 = (outro.global_transform.basis * dir_local_portal).normalized()
+
+					var destino_projetado: Vector3 = pos_saida_base + (dir_saida * dist_restante)
+
+					# Testa se há alguma parede logo à frente na sala de saída
+					var query_saida := PhysicsRayQueryParameters3D.create(pos_saida_base + outro.global_transform.basis.z * 0.1, destino_projetado)
+					query_saida.exclude = [self, objeto_segurado]
+					if "parede_apoiada" in outro and outro.parede_apoiada:
+						query_saida.exclude.append(outro.parede_apoiada)
+					var hit_saida: Dictionary = space_state.intersect_ray(query_saida)
+					if not hit_saida.is_empty():
+						destino_projetado = hit_saida.position - (dir_saida * 0.5)
+
+					return { "destino": destino_projetado, "portal_entrada": p }
+
+	# Se bateu em uma parede comum (fora de qualquer portal), para 0.55m antes dela
+	return { "destino": hit.position - (dir_norm * 0.55), "portal_entrada": null }
