@@ -6,6 +6,8 @@ const MOUSE_SENSITIVITY = 0.003
 const TEMPO_INERCIA_PORTAL = 0.25
 
 var inercia_portal_restante: float = 0.0
+var velocidade_impacto_chao: Vector3 = Vector3.ZERO
+var frame_impacto_chao: int = -1
 
 @export var portal_a: Node3D
 @export var portal_b: Node3D
@@ -99,4 +101,35 @@ func _physics_process(delta: float) -> void:
 			velocity.x = move_toward(velocity.x, 0, SPEED)
 			velocity.z = move_toward(velocity.z, 0, SPEED)
 
+	var estava_no_chao: bool = is_on_floor()
+	var velocidade_antes_colisao: Vector3 = velocity
+
 	move_and_slide()
+
+	if not is_on_floor():
+		velocidade_impacto_chao = Vector3.ZERO
+		frame_impacto_chao = -1
+
+	elif not estava_no_chao:
+		velocidade_impacto_chao = velocidade_antes_colisao
+		frame_impacto_chao = Engine.get_physics_frames()
+
+	elif frame_impacto_chao >= 0:
+		if Engine.get_physics_frames() - frame_impacto_chao > 4:
+			velocidade_impacto_chao = Vector3.ZERO
+			frame_impacto_chao = -1
+		
+
+func obter_velocidade_entrada_portal() -> Vector3:
+	if is_on_floor() and frame_impacto_chao >= 0:
+		var idade: int = Engine.get_physics_frames() - frame_impacto_chao
+
+		if idade <= 4 and velocidade_impacto_chao.y < -0.2:
+			var velocidade_recuperada: Vector3 = velocidade_impacto_chao
+
+			velocidade_impacto_chao = Vector3.ZERO
+			frame_impacto_chao = -1
+
+			return velocidade_recuperada
+
+	return velocity

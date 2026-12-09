@@ -73,7 +73,9 @@ func _physics_process(_delta: float) -> void:
 			var pos_local: Vector3 = to_local(corpo.global_position)
 
 			# Deve estar na frente e próximo ao plano do portal.
-			if pos_local.z <= 0.0 or pos_local.z > 0.70:
+			var limite_distancia: float = 0.70 + 0.50 * absf(normal_portal.y)
+
+			if pos_local.z <= 0.0 or pos_local.z > limite_distancia:
 				continue
 
 			# Deve estar suficientemente centralizado na abertura.
@@ -82,27 +84,76 @@ func _physics_process(_delta: float) -> void:
 			if absf(pos_local.y) > 0.85:
 				continue
 
-			# Deve estar se movendo em direção ao portal.
-			if corpo.velocity.dot(normal_portal) >= -0.2:
+
+			var aproximacao_normal: bool = corpo.velocity.dot(normal_portal) < -0.2
+
+			var entrada_pelo_chao: bool = (
+				normal_portal.y > 0.9
+				and corpo.is_on_floor()
+				and corpo.velocity.dot(normal_portal) <= 0.2
+			)
+
+			if not aproximacao_normal and not entrada_pelo_chao:
 				continue
 
-			_teletransportar_jogador(corpo)
+			var velocidade_entrada: Vector3 = corpo.velocity
+
+			if entrada_pelo_chao and corpo.has_method("obter_velocidade_entrada_portal"):
+				velocidade_entrada = corpo.call("obter_velocidade_entrada_portal")
+
+			_teletransportar_jogador(corpo, velocidade_entrada)
 			break
 
-func _teletransportar_jogador(jogador: CharacterBody3D) -> void:
+func _teletransportar_jogador(jogador: CharacterBody3D, velocidade_entrada: Vector3) -> void:
 	outro_portal.recem_teletransportado = true
 	
-	var local_transform: Transform3D = global_transform.affine_inverse() * jogador.global_transform
-	var transform_saida: Transform3D = Transform3D(Basis(Vector3.UP, PI), Vector3.ZERO) * local_transform
-	jogador.global_transform = outro_portal.global_transform * transform_saida
+	var transformacao_portal: Transform3D = (
+		outro_portal.global_transform
+		* Transform3D(Basis(Vector3.UP, PI), Vector3.ZERO)
+		* global_transform.affine_inverse()
+	)
+
+	var pivot := jogador.get_node_or_null("CameraPivot") as Node3D
+	var camera := jogador.get_node_or_null("CameraPivot/Camera3D") as Camera3D
+
+	var frente_saida: Vector3 = Vector3.ZERO
+	var direita_saida: Vector3 = Vector3.ZERO
+
+	if camera:
+		frente_saida = -(transformacao_portal.basis * camera.global_transform.basis.z).normalized()
+		direita_saida = (transformacao_portal.basis * camera.global_transform.basis.x).normalized()
+
+	jogador.global_transform = transformacao_portal * jogador.global_transform
+
+	if camera and pivot:
+		var yaw: float
+		var horizontal := Vector2(frente_saida.x, frente_saida.z)
+
+		if horizontal.length_squared() > 0.0001:
+			yaw = atan2(-frente_saida.x, -frente_saida.z)
+		else:
+			yaw = atan2(-direita_saida.z, direita_saida.x)
+
+		var pitch: float = asin(clampf(frente_saida.y, -1.0, 1.0))
+		pitch = clampf(pitch, deg_to_rad(-89.0), deg_to_rad(89.0))
+
+		jogador.global_rotation = Vector3(0.0, yaw, 0.0)
+		pivot.rotation = Vector3(pitch, 0.0, 0.0)
+	else:
+		jogador.rotation.x = 0
+		jogador.rotation.z = 0
+
+	var normal_saida: Vector3 = outro_portal.global_transform.basis.z.normalized()
+	var distancia_minima: float = 0.55 + 0.50 * absf(normal_saida.y)
+
+	var pos_saida_local: Vector3 = outro_portal.to_local(jogador.global_position)
+	pos_saida_local.z = maxf(pos_saida_local.z, distancia_minima)
+	jogador.global_position = outro_portal.to_global(pos_saida_local)
 	
-	jogador.rotation.x = 0
-	jogador.rotation.z = 0
-	jogador.global_position += outro_portal.global_transform.basis.z * 0.5
-	
-	var velocidade_local: Vector3 = global_transform.basis.inverse() * jogador.velocity
+	var velocidade_local: Vector3 = global_transform.basis.inverse() * velocidade_entrada
 	velocidade_local = velocidade_local.rotated(Vector3.UP, PI)
 	jogador.velocity = outro_portal.global_transform.basis * velocidade_local
+
 	# Notifica o controlador do jogador para preservar o impulso de saída.
 	if jogador.has_method("preservar_inercia_portal"):
 		jogador.call("preservar_inercia_portal")
