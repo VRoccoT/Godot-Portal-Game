@@ -45,7 +45,6 @@ size = Vector2i(1080, 1890)
 render_target_update_mode = 4
 
 [node name="CameraDoPortal" type="Camera3D" parent="SubViewport" unique_id=1811267502]
-keep_aspect = 0
 environment = SubResource("Environment_qkma5")
 
 [node name="AreaTravessia" type="Area3D" parent="." unique_id=1853932324]

@@ -75,6 +75,14 @@ size = Vector3(20, 1, 20)
 [sub_resource type="BoxShape3D" id="BoxShape3D_60p3f"]
 size = Vector3(20, 1, 20)
 
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ocq2c"]
+albedo_color = Color(0.09803922, 0.6784314, 0.41568628, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_60p3f"]
+material = SubResource("StandardMaterial3D_ocq2c")
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_uxomr"]
+
 [node name="Sala" type="Node3D" unique_id=1733851958]
 
 [node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=355842291]
@@ -160,3 +168,12 @@ shape = SubResource("BoxShape3D_60p3f")
 
 [node name="DirectionalLight3D2" type="DirectionalLight3D" parent="." unique_id=1553617028]
 transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, 0, 20.385105, 0)
+
+[node name="Bloco" type="StaticBody3D" parent="." unique_id=960740493]
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Bloco" unique_id=1944068508]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.7071238, 6.826108)
+mesh = SubResource("BoxMesh_60p3f")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Bloco" unique_id=612714387]
+shape = SubResource("BoxShape3D_uxomr")

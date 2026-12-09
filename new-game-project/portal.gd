@@ -11,10 +11,10 @@ var recem_teletransportado: bool = false
 var material_portal: ShaderMaterial
 
 func _ready() -> void:
+	# SCREEN_UV exige que a SubViewport tenha exatamente a mesma resolução da tela do jogo
 	sub_viewport.size = get_viewport().size
 	get_viewport().size_changed.connect(func(): sub_viewport.size = get_viewport().size)
 	
-	# Pega a referência do ShaderMaterial (seja no Material Override ou Overlay)
 	if tela_portal.material_override is ShaderMaterial:
 		material_portal = tela_portal.material_override
 	elif tela_portal.material_overlay is ShaderMaterial:
@@ -23,14 +23,11 @@ func _ready() -> void:
 		material_portal = tela_portal.get_active_material(0) as ShaderMaterial
 
 func _process(_delta: float) -> void:
-	# Verifica se ESTE portal e o OUTRO portal estão abertos ao mesmo tempo
 	var par_completo: bool = visible and outro_portal != null and outro_portal.visible
 	
-	# Alterna entre a imagem em tempo real e a cor cinza no Shader
 	if material_portal:
 		material_portal.set_shader_parameter("portal_ativo", par_completo)
 	
-	# Se o par não estiver completo, não precisa calcular a câmera nem gastar processamento
 	if not par_completo:
 		return
 
@@ -41,13 +38,20 @@ func _process(_delta: float) -> void:
 	_atualizar_perspectiva_portal()
 
 func _atualizar_perspectiva_portal() -> void:
+	# 1. Pega posição e rotação da câmera do jogador relativas a ESTE portal
 	var transform_local: Transform3D = global_transform.affine_inverse() * camera_do_jogador.global_transform
+	
+	# 2. Gira 180 graus no eixo Y para apontar para fora do portal de saída
 	var transform_saida: Transform3D = Transform3D(Basis(Vector3.UP, PI), Vector3.ZERO) * transform_local
 
+	# 3. Aplica na câmera do portal no espaço global do OUTRO portal
 	minha_camera.global_transform = outro_portal.global_transform * transform_saida
+	
+	# 4. Igualdade estrita de FOV e planos de corte para escala 1:1 (sem zoom artificial)
 	minha_camera.fov = camera_do_jogador.fov
 	minha_camera.far = camera_do_jogador.far
 
+	# 5. Corta a parede atrás do portal de destino para não bloquear a visão quando você se afasta
 	var vetor_ate_portal: Vector3 = outro_portal.global_position - minha_camera.global_position
 	var normal_outro_portal: Vector3 = outro_portal.global_transform.basis.z
 	var distancia_perpendicular: float = abs(vetor_ate_portal.dot(normal_outro_portal))
@@ -55,11 +59,7 @@ func _atualizar_perspectiva_portal() -> void:
 	minha_camera.near = max(0.05, distancia_perpendicular - 0.05)
 
 func _on_area_travessia_body_entered(body: Node3D) -> void:
-	# Trava de segurança: só teletransporta se ambos os portais estiverem ativos/abertos
-	if not visible or not outro_portal or not outro_portal.visible:
-		return
-
-	if recem_teletransportado:
+	if not visible or not outro_portal or not outro_portal.visible or recem_teletransportado:
 		return
 
 	if body is CharacterBody3D:
