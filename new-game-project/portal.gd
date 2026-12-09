@@ -155,8 +155,8 @@ func _teletransportar_jogador(jogador: CharacterBody3D, velocidade_entrada: Vect
 	jogador.velocity = outro_portal.global_transform.basis * velocidade_local
 
 	# Notifica o controlador do jogador para preservar o impulso de saída.
-	if jogador.has_method("preservar_inercia_portal"):
-		jogador.call("preservar_inercia_portal")
+	if jogador.has_method("notificar_travessia_portal"):
+		jogador.call("notificar_travessia_portal")
 
 	await get_tree().create_timer(0.15).timeout
 	outro_portal.recem_teletransportado = false

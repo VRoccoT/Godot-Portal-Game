@@ -3,9 +3,11 @@ extends CharacterBody3D
 const SPEED = 5.0
 const JUMP_VELOCITY = 4.5
 const MOUSE_SENSITIVITY = 0.003
-const TEMPO_INERCIA_PORTAL = 0.25
+const ACELERACAO_CHAO = 30.0
+const DESACELERACAO_CHAO = 24.0
+const ACELERACAO_AR = 8.0
 
-var inercia_portal_restante: float = 0.0
+var acabou_de_atravessar_portal: bool = false
 var velocidade_impacto_chao: Vector3 = Vector3.ZERO
 var frame_impacto_chao: int = -1
 
@@ -72,36 +74,67 @@ func _atirar_portal(portal_alvo: Node3D) -> void:
 	else:
 		portal_alvo.look_at(portal_alvo.global_position - normal_parede, Vector3.UP)
 
-func preservar_inercia_portal() -> void:
-	# Impede que o controle WASD apague imediatamente a velocidade de saída.
-	inercia_portal_restante = TEMPO_INERCIA_PORTAL
+func notificar_travessia_portal() -> void:
+	acabou_de_atravessar_portal = true
+	velocidade_impacto_chao = Vector3.ZERO
+	frame_impacto_chao = -1
 
 func _physics_process(delta: float) -> void:
+	var no_chao: bool = is_on_floor() and not acabou_de_atravessar_portal
+	acabou_de_atravessar_portal = false
+
 	# Gravidade
-	if not is_on_floor():
+	if not no_chao:
 		velocity += get_gravity() * delta
 
-	# Pulo (Espaço)
-	if Input.is_action_just_pressed("ui_accept") and is_on_floor():
+	# Salto
+	if Input.is_action_just_pressed("ui_accept") and no_chao:
 		velocity.y = JUMP_VELOCITY
+		no_chao = false
 
-	# Durante 0,25 s após a travessia, mantém a componente horizontal
-	# transformada pelo portal, mas continua aplicando gravidade e colisões.
-	if inercia_portal_restante > 0.0:
-		inercia_portal_restante = maxf(0.0, inercia_portal_restante - delta)
-	else:
-		# Movimentação usando as ações WASD configuradas no Input Map
-		var input_dir := Input.get_vector("mover_esquerda", "mover_direita", "mover_frente", "mover_tras")
-		var direction := (transform.basis * Vector3(input_dir.x, 0, input_dir.y)).normalized()
-		
-		if direction:
-			velocity.x = direction.x * SPEED
-			velocity.z = direction.z * SPEED
+	# Direção desejada de movimento
+	var input_dir := Input.get_vector(
+		"mover_esquerda",
+		"mover_direita",
+		"mover_frente",
+		"mover_tras"
+	)
+
+	var direction := (
+		transform.basis * Vector3(input_dir.x, 0, input_dir.y)
+	).normalized()
+
+	var horizontal := Vector3(velocity.x, 0.0, velocity.z)
+
+	if no_chao:
+		# Aceleração e desaceleração no chão
+		if direction != Vector3.ZERO:
+			horizontal = horizontal.move_toward(
+				direction * SPEED,
+				ACELERACAO_CHAO * delta
+			)
 		else:
-			velocity.x = move_toward(velocity.x, 0, SPEED)
-			velocity.z = move_toward(velocity.z, 0, SPEED)
+			horizontal = horizontal.move_toward(
+				Vector3.ZERO,
+				DESACELERACAO_CHAO * delta
+			)
+	else:
+		# Controle aéreo sem apagar o impulso existente
+		if direction != Vector3.ZERO:
+			var velocidade_direcional: float = horizontal.dot(direction)
+			var velocidade_adicional: float = SPEED - velocidade_direcional
 
-	var estava_no_chao: bool = is_on_floor()
+			if velocidade_adicional > 0.0:
+				horizontal += direction * minf(
+					ACELERACAO_AR * delta,
+					velocidade_adicional
+				)
+
+	velocity.x = horizontal.x
+	velocity.z = horizontal.z
+
+	# Preservação da velocidade anterior ao impacto
+	var estava_no_chao: bool = no_chao
 	var velocidade_antes_colisao: Vector3 = velocity
 
 	move_and_slide()
@@ -118,7 +151,6 @@ func _physics_process(delta: float) -> void:
 		if Engine.get_physics_frames() - frame_impacto_chao > 4:
 			velocidade_impacto_chao = Vector3.ZERO
 			frame_impacto_chao = -1
-		
 
 func obter_velocidade_entrada_portal() -> Vector3:
 	if is_on_floor() and frame_impacto_chao >= 0:
