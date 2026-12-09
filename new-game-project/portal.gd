@@ -7,8 +7,8 @@ extends Node3D
 @onready var minha_camera: Camera3D = $SubViewport/CameraDoPortal
 
 var camera_do_jogador: Camera3D
-var recem_teletransportado: bool = false 
 var material_portal: ShaderMaterial
+var superficie: StaticBody3D = null
 
 func _ready() -> void:
 	sub_viewport.size = get_viewport().size
@@ -54,59 +54,11 @@ func _atualizar_perspectiva_portal() -> void:
 	
 	minha_camera.near = max(0.05, distancia_perpendicular - 0.05)
 
-
 func _on_area_travessia_body_entered(_body: Node3D) -> void:
 	# A entrada na área não deve causar teletransporte imediato.
 	pass
 
-func _physics_process(_delta: float) -> void:
-	if not visible or not is_instance_valid(outro_portal):
-		return
-
-	if not outro_portal.visible or recem_teletransportado:
-		return
-
-	var normal_portal: Vector3 = global_transform.basis.z.normalized()
-
-	for corpo in $AreaTravessia.get_overlapping_bodies():
-		if corpo is CharacterBody3D:
-			var pos_local: Vector3 = to_local(corpo.global_position)
-
-			# Deve estar na frente e próximo ao plano do portal.
-			var limite_distancia: float = 0.70 + 0.50 * absf(normal_portal.y)
-
-			if pos_local.z <= 0.0 or pos_local.z > limite_distancia:
-				continue
-
-			# Deve estar suficientemente centralizado na abertura.
-			if absf(pos_local.x) > 0.55:
-				continue
-			if absf(pos_local.y) > 0.85:
-				continue
-
-
-			var aproximacao_normal: bool = corpo.velocity.dot(normal_portal) < -0.2
-
-			var entrada_pelo_chao: bool = (
-				normal_portal.y > 0.9
-				and corpo.is_on_floor()
-				and corpo.velocity.dot(normal_portal) <= 0.2
-			)
-
-			if not aproximacao_normal and not entrada_pelo_chao:
-				continue
-
-			var velocidade_entrada: Vector3 = corpo.velocity
-
-			if entrada_pelo_chao and corpo.has_method("obter_velocidade_entrada_portal"):
-				velocidade_entrada = corpo.call("obter_velocidade_entrada_portal")
-
-			_teletransportar_jogador(corpo, velocidade_entrada)
-			break
-
 func _teletransportar_jogador(jogador: CharacterBody3D, velocidade_entrada: Vector3) -> void:
-	outro_portal.recem_teletransportado = true
-	
 	var transformacao_portal: Transform3D = (
 		outro_portal.global_transform
 		* Transform3D(Basis(Vector3.UP, PI), Vector3.ZERO)
@@ -157,6 +109,3 @@ func _teletransportar_jogador(jogador: CharacterBody3D, velocidade_entrada: Vect
 	# Notifica o controlador do jogador para preservar o impulso de saída.
 	if jogador.has_method("notificar_travessia_portal"):
 		jogador.call("notificar_travessia_portal")
-
-	await get_tree().create_timer(0.15).timeout
-	outro_portal.recem_teletransportado = false
