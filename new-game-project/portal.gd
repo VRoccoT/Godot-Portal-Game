@@ -1,6 +1,6 @@
 extends Node3D
 
-@export var outro_portal: Node3D 
+@export var outro_portal: Node3D
 @export var cor_da_borda: Color = Color(0.0, 0.65, 1.0)
 @export var id_portal: String = "A"
 ## Quantos níveis de recursão renderizar (portal dentro de portal). Cada nível custa um SubViewport extra.
@@ -12,12 +12,8 @@ extends Node3D
 @onready var area_travessia: Area3D = $AreaTravessia
 
 var camera_do_jogador: Camera3D
-var recem_teletransportado: bool = false 
 var material_portal: ShaderMaterial
-var parede_apoiada: CollisionObject3D = null
-# Parede com a qual o jogador está ignorando colisão (guardada para remover a exceção certa,
-# mesmo que o portal mude de parede ou seja desativado depois).
-var parede_excecao_jogador: CollisionObject3D = null
+var superficie: StaticBody3D = null
 
 # --- Recursão -------------------------------------------------------------
 # Camadas de visibilidade (bits 10 a 17) reservadas para as telas dos portais.
@@ -34,8 +30,6 @@ var niveis: Array[Dictionary] = [] # { viewport, camera, malha, material }
 var mascara_minhas_camadas: int = 0
 var corrige_tonemap: float = 1.0
 
-var jogador_na_area: CharacterBody3D = null
-var lado_anterior: float = 0.0
 var corpos_na_area: Dictionary = {}
 
 func _bit_camada(nivel: int) -> int:
@@ -121,41 +115,36 @@ func _ajustar_tamanhos() -> void:
 		(niveis[i]["viewport"] as SubViewport).size = Vector2i(
 			maxi(16, int(base.x * esc)), maxi(16, int(base.y * esc)))
 
-# Mudar exceções de colisão não acorda um RigidBody que está dormindo (em repouso),
-# então ele ficaria parado no ar/sobre o portal. Sempre acordamos o corpo ao mexer nelas.
-func _acordar(corpo: Object) -> void:
-	if corpo is RigidBody3D and is_instance_valid(corpo):
-		(corpo as RigidBody3D).sleeping = false
-
-func _garantir_colisao_restaurada(corpo: PhysicsBody3D) -> void:
-	if not corpo:
+# Somente os RigidBody3D são controlados por estas exceções.
+# O CharacterBody3D é controlado exclusivamente por jogador.gd.
+func liberar_excecao_bloco(bloco: RigidBody3D) -> void:
+	if not is_instance_valid(bloco):
 		return
-	if corpo is CharacterBody3D:
-		if is_instance_valid(parede_excecao_jogador):
-			corpo.remove_collision_exception_with(parede_excecao_jogador)
-		parede_excecao_jogador = null
-	else:
-		var parede: Object = corpos_na_area.get(corpo, null)
-		if parede != null:
-			if is_instance_valid(parede):
-				corpo.remove_collision_exception_with(parede)
-			corpos_na_area[corpo] = null
-			_acordar(corpo)
+	var parede: Object = corpos_na_area.get(bloco, null)
+	if is_instance_valid(parede):
+		bloco.remove_collision_exception_with(parede)
+		bloco.sleeping = false
+	corpos_na_area.erase(bloco)
 
-# Remove TODAS as exceções de colisão criadas por este portal (jogador e blocos),
-# cada uma contra a parede com a qual foi criada.
+
 func liberar_todas_excecoes() -> void:
-	if jogador_na_area:
-		_garantir_colisao_restaurada(jogador_na_area)
-	elif is_instance_valid(parede_excecao_jogador):
-		# jogador já saiu da área: acha quem ainda tem a exceção
-		for c in get_tree().get_nodes_in_group("jogador"):
-			(c as PhysicsBody3D).remove_collision_exception_with(parede_excecao_jogador)
-		parede_excecao_jogador = null
 	for body in corpos_na_area.keys():
 		if is_instance_valid(body):
-			_garantir_colisao_restaurada(body)
+			liberar_excecao_bloco(body)
 	corpos_na_area.clear()
+
+
+# Guarda o corpo concreto e um número de geração: um timer antigo não
+# deve remover o bloqueio de uma travessia posterior ou de outro bloco.
+func marcar_bloco_teletransportado(bloco: RigidBody3D, duracao: float) -> void:
+	var geracao: int = int(bloco.get_meta("geracao_portal", 0)) + 1
+	bloco.set_meta("geracao_portal", geracao)
+	bloco.set_meta("recem_teletransportado_portal", true)
+	get_tree().create_timer(duracao).timeout.connect(func():
+		if is_instance_valid(bloco) and int(bloco.get_meta("geracao_portal", 0)) == geracao:
+			bloco.set_meta("recem_teletransportado_portal", false)
+	)
+
 
 func _process(_delta: float) -> void:
 	if not camera_do_jogador:
@@ -256,83 +245,52 @@ func _atualizar_perspectiva_portal() -> void:
 		transform_anterior = cam.global_transform
 		camera_anterior = cam
 
+# A Area3D é usada exclusivamente para os blocos.
 func _physics_process(_delta: float) -> void:
-	if not visible or not outro_portal or not outro_portal.visible:
+	if not visible or not outro_portal or not outro_portal.visible or not is_instance_valid(superficie):
 		liberar_todas_excecoes()
-		jogador_na_area = null
 		return
 
 	var corpos_atuais := area_travessia.get_overlapping_bodies()
-
-	# 1. Processa o Jogador na AreaTravessia
-	var jogador_encontrado: CharacterBody3D = null
 	for body in corpos_atuais:
-		if body is CharacterBody3D:
-			jogador_encontrado = body
-			break
-
-	if jogador_encontrado != jogador_na_area:
-		if jogador_na_area:
-			_garantir_colisao_restaurada(jogador_na_area)
-		jogador_na_area = jogador_encontrado
-
-	if jogador_na_area and not recem_teletransportado:
-		var pos_local: Vector3 = to_local(jogador_na_area.global_position)
-		var normal_entrada: Vector3 = global_transform.basis.z.normalized()
-		var dentro_da_moldura: bool = abs(pos_local.x) < 1.05 and abs(pos_local.y) < 1.80 and pos_local.z > -0.6
-		
-		if not dentro_da_moldura:
-			_garantir_colisao_restaurada(jogador_na_area)
+		if not body is RigidBody3D:
+			continue
+		if body.get_meta("recem_teletransportado_portal", false):
+			liberar_excecao_bloco(body)
+			continue
+		var pos_bloco_local: Vector3 = to_local(body.global_position)
+		var bloco_na_moldura: bool = absf(pos_bloco_local.x) < 1.05 and absf(pos_bloco_local.y) < 1.80 and pos_bloco_local.z > -0.6
+		if bloco_na_moldura:
+			if corpos_na_area.get(body, null) == null:
+				body.add_collision_exception_with(superficie)
+				corpos_na_area[body] = superficie
+				body.sleeping = false
+			if not body.get_meta("sendo_segurado", false) and pos_bloco_local.z <= 0.15:
+				_teletransportar_rigidbody(body)
 		else:
-			if parede_excecao_jogador == null and parede_apoiada:
-				jogador_na_area.add_collision_exception_with(parede_apoiada)
-				parede_excecao_jogador = parede_apoiada
-
-			var margem_cruzamento: float = 1.02 if abs(normal_entrada.y) > 0.5 else 0.42
-			if pos_local.z <= margem_cruzamento:
-				_teletransportar_jogador(jogador_na_area)
-
-	# 2. Processa Blocos (RigidBody3D) na AreaTravessia
-	for body in corpos_atuais:
-		if body is RigidBody3D and not body.get_meta("recem_teletransportado_portal", false):
-			var pos_bloco_local: Vector3 = to_local(body.global_position)
-			var bloco_na_moldura: bool = abs(pos_bloco_local.x) < 1.05 and abs(pos_bloco_local.y) < 1.80 and pos_bloco_local.z > -0.6
-			
-			if bloco_na_moldura:
-				# Dá exceção de colisão com a parede para o bloco passar livremente pela moldura (segurado ou solto)
-				if corpos_na_area.get(body, null) == null and parede_apoiada:
-					body.add_collision_exception_with(parede_apoiada)
-					corpos_na_area[body] = parede_apoiada
-					_acordar(body)
-				
-				# Só teletransporta o bloco sozinho se ele NÃO estiver sendo segurado (evita loop com PontoSegurar)
-				if not body.get_meta("sendo_segurado", false) and pos_bloco_local.z <= 0.15:
-					_teletransportar_rigidbody(body)
-			else:
-				_garantir_colisao_restaurada(body)
+			liberar_excecao_bloco(body)
 
 	for body in corpos_na_area.keys():
-		if not is_instance_valid(body) or not (body in corpos_atuais):
-			if is_instance_valid(body):
-				_garantir_colisao_restaurada(body)
+		if not is_instance_valid(body):
 			corpos_na_area.erase(body)
+		elif not (body in corpos_atuais):
+			liberar_excecao_bloco(body)
 
-func _on_area_travessia_body_entered(body: Node3D) -> void:
-	if body is CharacterBody3D:
-		jogador_na_area = body
-		lado_anterior = to_local(body.global_position).z
+
+func _on_area_travessia_body_entered(_body: Node3D) -> void:
+	pass
+
 
 func _on_area_travessia_body_exited(body: Node3D) -> void:
-	if body is PhysicsBody3D:
-		_garantir_colisao_restaurada(body)
-		if body == jogador_na_area:
-			jogador_na_area = null
-		corpos_na_area.erase(body)
+	if body is RigidBody3D:
+		liberar_excecao_bloco(body)
+
 
 func _teletransportar_rigidbody(bloco: RigidBody3D) -> void:
-	bloco.set_meta("recem_teletransportado_portal", true)
-	_garantir_colisao_restaurada(bloco)
-	corpos_na_area.erase(bloco)
+	marcar_bloco_teletransportado(bloco, 0.15)
+	liberar_excecao_bloco(bloco)
+	outro_portal.liberar_excecao_bloco(bloco)
+	bloco.sleeping = false
 
 	var local_transform: Transform3D = global_transform.affine_inverse() * bloco.global_transform
 	local_transform.origin.z = 0.0
@@ -351,86 +309,60 @@ func _teletransportar_rigidbody(bloco: RigidBody3D) -> void:
 	ang_local = ang_local.rotated(Vector3.UP, PI)
 	bloco.angular_velocity = outro_portal.global_transform.basis * ang_local
 
-	await get_tree().create_timer(0.15).timeout
-	if is_instance_valid(bloco):
-		bloco.set_meta("recem_teletransportado_portal", false)
 
-func _teletransportar_jogador(jogador: CharacterBody3D) -> void:
-	outro_portal.recem_teletransportado = true
-	
-	_garantir_colisao_restaurada(jogador)
-	jogador_na_area = null
-	
-	var vel_real: Vector3 = jogador.velocity
-	if "velocidade_anterior" in jogador and jogador.velocidade_anterior.length() > vel_real.length():
-		vel_real = jogador.velocidade_anterior
+func _teletransportar_jogador(jogador: CharacterBody3D, velocidade_entrada: Vector3) -> void:
+	var transformacao_portal: Transform3D = (
+		outro_portal.global_transform
+		* Transform3D(Basis(Vector3.UP, PI), Vector3.ZERO)
+		* global_transform.affine_inverse()
+	)
 
-	var local_transform: Transform3D = global_transform.affine_inverse() * jogador.global_transform
-	local_transform.origin.z = 0.0
-	
-	var transform_saida: Transform3D = Transform3D(Basis(Vector3.UP, PI), Vector3.ZERO) * local_transform
-	var nova_transform: Transform3D = outro_portal.global_transform * transform_saida
-	
-	var frente: Vector3 = -nova_transform.basis.z
-	frente.y = 0
-	if frente.length_squared() > 0.001:
-		frente = frente.normalized()
-		jogador.global_transform.basis = Basis.looking_at(frente, Vector3.UP)
-	
-	var normal_saida: Vector3 = outro_portal.global_transform.basis.z.normalized()
-	if abs(normal_saida.y) > 0.5:
-		jogador.global_position = outro_portal.global_position + (normal_saida * 1.15)
-	else:
-		jogador.global_position = nova_transform.origin + (normal_saida * 0.85)
+	var pivot := jogador.get_node_or_null("CameraPivot") as Node3D
+	var camera := jogador.get_node_or_null("CameraPivot/Camera3D") as Camera3D
 
-	# Se o jogador estiver segurando um bloco, posiciona o bloco na frente da câmera na saída
-	if "objeto_segurado" in jogador and is_instance_valid(jogador.objeto_segurado):
-		var bloco: RigidBody3D = jogador.objeto_segurado
-		bloco.set_meta("recem_teletransportado_portal", true)
-		_garantir_colisao_restaurada(bloco)
-		corpos_na_area.erase(bloco)
+	var frente_saida: Vector3 = Vector3.ZERO
+	var direita_saida: Vector3 = Vector3.ZERO
 
-		if "portal_onde_bloco_esta" in jogador:
-			jogador.portal_onde_bloco_esta = null
+	if camera:
+		frente_saida = -(transformacao_portal.basis * camera.global_transform.basis.z).normalized()
+		direita_saida = (transformacao_portal.basis * camera.global_transform.basis.x).normalized()
 
-		var ref_visao: Node3D = jogador.camera if ("camera" in jogador and is_instance_valid(jogador.camera)) else jogador
-		var dir_frente: Vector3 = -ref_visao.global_transform.basis.z.normalized()
-		var origem_olhos: Vector3 = ref_visao.global_position
+	jogador.global_transform = transformacao_portal * jogador.global_transform
 
-		var query := PhysicsRayQueryParameters3D.create(origem_olhos, origem_olhos + dir_frente * 2.0)
-		query.exclude = [jogador, bloco]
-		var hit: Dictionary = jogador.get_world_3d().direct_space_state.intersect_ray(query)
+	if camera and pivot:
+		var yaw: float
+		var horizontal := Vector2(frente_saida.x, frente_saida.z)
 
-		if not hit.is_empty():
-			bloco.global_position = hit.position - (dir_frente * 0.5)
+		if horizontal.length_squared() > 0.0001:
+			yaw = atan2(-frente_saida.x, -frente_saida.z)
 		else:
-			bloco.global_position = origem_olhos + (dir_frente * 1.8)
+			yaw = atan2(-direita_saida.z, direita_saida.x)
 
-		bloco.linear_velocity = jogador.velocity
-		bloco.angular_velocity = Vector3.ZERO
+		var pitch: float = asin(clampf(frente_saida.y, -1.0, 1.0))
+		pitch = clampf(pitch, deg_to_rad(-89.0), deg_to_rad(89.0))
 
-		get_tree().create_timer(0.2).timeout.connect(func():
-			if is_instance_valid(bloco):
-				bloco.set_meta("recem_teletransportado_portal", false)
-		)
-	
-	var limite_velocidade: float = 25.0
-	if "VELOCIDADE_MAXIMA" in jogador:
-		limite_velocidade = jogador.VELOCIDADE_MAXIMA
-		
-	var rapidez_entrada: float = clamp(vel_real.length(), 3.5, limite_velocidade)
-	var vel_local: Vector3 = global_transform.basis.inverse() * vel_real
-	vel_local = vel_local.rotated(Vector3.UP, PI)
-	var vel_saida: Vector3 = outro_portal.global_transform.basis * vel_local
-	
-	if vel_saida.dot(normal_saida) <= 0.1:
-		vel_saida = normal_saida * rapidez_entrada
+		jogador.global_rotation = Vector3(0.0, yaw, 0.0)
+		pivot.rotation = Vector3(pitch, 0.0, 0.0)
 	else:
-		vel_saida = vel_saida.normalized() * rapidez_entrada
-		
-	jogador.velocity = vel_saida
-	if "velocidade_anterior" in jogador:
-		jogador.velocidade_anterior = vel_saida
+		jogador.rotation.x = 0
+		jogador.rotation.z = 0
 
-	await get_tree().create_timer(0.15).timeout
-	outro_portal.recem_teletransportado = false
+	var normal_saida: Vector3 = outro_portal.global_transform.basis.z.normalized()
+	var distancia_minima: float = 0.55 + 0.50 * absf(normal_saida.y)
+
+	var pos_saida_local: Vector3 = outro_portal.to_local(jogador.global_position)
+	pos_saida_local.z = maxf(pos_saida_local.z, distancia_minima)
+	jogador.global_position = outro_portal.to_global(pos_saida_local)
+
+	var velocidade_local: Vector3 = global_transform.basis.inverse() * velocidade_entrada
+	velocidade_local = velocidade_local.rotated(Vector3.UP, PI)
+	jogador.velocity = outro_portal.global_transform.basis * velocidade_local
+
+	# Notifica o controlador do jogador para preservar o impulso de saída.
+	if jogador.has_method("notificar_travessia_portal"):
+		jogador.call("notificar_travessia_portal")
+
+	# Agora que posição, câmera e velocidade de saída estão definidas,
+	# reposiciona o bloco segurado, se houver.
+	if jogador.has_method("reposicionar_bloco_apos_travessia"):
+		jogador.call("reposicionar_bloco_apos_travessia", self)
