@@ -1,0 +1,169 @@
+[gd_scene format=3 uid="uid://cl5m5nc6tbfcg"]
+
+[ext_resource type="Script" uid="uid://d3k0dxuwtxidm" path="res://sala_grande.gd" id="1_pnrnp"]
+[ext_resource type="PackedScene" uid="uid://dw010c62ceub8" path="res://jogador.tscn" id="2_ddt75"]
+[ext_resource type="Texture2D" uid="uid://d30jv3l68sw1h" path="res://Textures/T_Trim_02_BaseColor_Blue.png" id="2_gli1d"]
+[ext_resource type="Texture2D" uid="uid://crqyl3hqp3bw3" path="res://Textures/T_Trim_02_BaseColor_Red.png" id="2_koanj"]
+[ext_resource type="Texture2D" uid="uid://bai1pil4sqqjv" path="res://Textures/T_PaddedWall_BaseColor.png" id="2_qcysa"]
+[ext_resource type="PackedScene" uid="uid://dof5o4jaeea7i" path="res://portal.tscn" id="3_4o6ro"]
+[ext_resource type="Texture2D" uid="uid://cjf4182up6hpb" path="res://Textures/T_Trim_01_BaseColor_Red.png" id="3_gli1d"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ddt75"]
+albedo_color = Color(0.22, 0.24, 0.28, 1)
+albedo_texture = ExtResource("2_gli1d")
+roughness = 0.8
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_4o6ro"]
+albedo_texture = ExtResource("2_koanj")
+uv1_scale = Vector3(0.1, 0.1, 0.1)
+uv1_triplanar = true
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_vgx4s"]
+albedo_texture = ExtResource("3_gli1d")
+metallic = 0.5
+uv1_scale = Vector3(0.1, 0.1, 0.1)
+uv1_triplanar = true
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_vdn8c"]
+albedo_texture = ExtResource("2_koanj")
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_6j2yv"]
+albedo_texture = ExtResource("2_koanj")
+uv1_scale = Vector3(0.1, 0.1, 0.1)
+uv1_triplanar = true
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_6b40i"]
+albedo_texture = ExtResource("2_gli1d")
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_qcysa"]
+albedo_color = Color(0.85, 0.42, 0.18, 1)
+albedo_texture = ExtResource("2_qcysa")
+uv1_scale = Vector3(0.1, 0.1, 0.1)
+uv1_triplanar = true
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_koanj"]
+transparency = 1
+albedo_color = Color(1, 1, 1, 0.23529412)
+
+[node name="sala_grande" type="Node3D" unique_id=1478745096]
+script = ExtResource("1_pnrnp")
+
+[node name="ArenaGeometry" type="CSGCombiner3D" parent="." unique_id=1881861045]
+use_collision = true
+
+[node name="Floor" type="CSGBox3D" parent="ArenaGeometry" unique_id=1270790865]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0020828247, -0.4509518, -0.0010128021)
+size = Vector3(30, 1, 30)
+material = SubResource("StandardMaterial3D_ddt75")
+
+[node name="Floor2" type="CSGBox3D" parent="ArenaGeometry" unique_id=798657703]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 30)
+size = Vector3(30, 1, 30)
+material = SubResource("StandardMaterial3D_ddt75")
+
+[node name="WallNorth" type="CSGBox3D" parent="ArenaGeometry" unique_id=63042990]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4, -15)
+size = Vector3(30, 8, 1)
+material = SubResource("StandardMaterial3D_4o6ro")
+
+[node name="WallSouth" type="CSGBox3D" parent="ArenaGeometry" unique_id=1180824468]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4, 15)
+size = Vector3(30, 8, 1)
+material = SubResource("StandardMaterial3D_vgx4s")
+
+[node name="WallSouth2" type="CSGBox3D" parent="ArenaGeometry" unique_id=1654348981]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4, 45)
+size = Vector3(30, 8, 1)
+material = SubResource("StandardMaterial3D_vgx4s")
+
+[node name="WallEast" type="CSGBox3D" parent="ArenaGeometry" unique_id=98144599]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15, 4, 0)
+size = Vector3(1, 8, 30)
+material = SubResource("StandardMaterial3D_4o6ro")
+
+[node name="WallEast2" type="CSGBox3D" parent="ArenaGeometry" unique_id=69306165]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15, 4, 30)
+size = Vector3(1, 8, 30)
+material = SubResource("StandardMaterial3D_4o6ro")
+
+[node name="WallWest" type="CSGBox3D" parent="ArenaGeometry" unique_id=1678669538]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15, 4, 0)
+material_override = SubResource("StandardMaterial3D_vdn8c")
+size = Vector3(1, 8, 30)
+material = SubResource("StandardMaterial3D_6j2yv")
+
+[node name="WallWest2" type="CSGBox3D" parent="ArenaGeometry" unique_id=770865500]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15, 4, 30)
+material_override = SubResource("StandardMaterial3D_vdn8c")
+size = Vector3(1, 8, 30)
+material = SubResource("StandardMaterial3D_6j2yv")
+
+[node name="UpperPlatform" type="CSGBox3D" parent="ArenaGeometry" unique_id=1031322877]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, -11)
+material_override = SubResource("StandardMaterial3D_6b40i")
+size = Vector3(28, 3, 7)
+material = SubResource("StandardMaterial3D_qcysa")
+
+[node name="UpperPlatform2" type="CSGBox3D" parent="ArenaGeometry" unique_id=1266322594]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 41.773)
+material_override = SubResource("StandardMaterial3D_6b40i")
+size = Vector3(28, 3, 7)
+material = SubResource("StandardMaterial3D_qcysa")
+
+[node name="ArchPillarL" type="CSGBox3D" parent="ArenaGeometry" unique_id=1060340185]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.5, 3, 25)
+size = Vector3(2, 8, 2)
+material = SubResource("StandardMaterial3D_4o6ro")
+
+[node name="ArchPillarR" type="CSGBox3D" parent="ArenaGeometry" unique_id=1427101054]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.5, 3, 25)
+size = Vector3(2, 8, 2)
+material = SubResource("StandardMaterial3D_4o6ro")
+
+[node name="ArchTop" type="CSGBox3D" parent="ArenaGeometry" unique_id=589247868]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7.5, 25)
+size = Vector3(9, 1, 2)
+material = SubResource("StandardMaterial3D_qcysa")
+
+[node name="Cover1" type="CSGBox3D" parent="ArenaGeometry" unique_id=228497053]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0.6, 7)
+size = Vector3(3.5, 2, 2)
+material = SubResource("StandardMaterial3D_4o6ro")
+
+[node name="Cover2" type="CSGBox3D" parent="ArenaGeometry" unique_id=181349837]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0.6, 7)
+size = Vector3(2, 2, 3.5)
+material = SubResource("StandardMaterial3D_4o6ro")
+
+[node name="WallHole" type="CSGBox3D" parent="ArenaGeometry" unique_id=148575743]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.359, 2.817, 15)
+transparency = 0.8
+operation = 2
+size = Vector3(9, 4, 1)
+
+[node name="Window" type="CSGBox3D" parent="ArenaGeometry" unique_id=1747343072]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.35, 2.817, 15)
+transparency = 1.0
+size = Vector3(9, 4, 1)
+material = SubResource("StandardMaterial3D_koanj")
+
+[node name="CSGCylinder3D" type="CSGCylinder3D" parent="ArenaGeometry" unique_id=706977932]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, -6, 1.5, 15)
+operation = 2
+height = 1.0
+
+[node name="Jogador" parent="." unique_id=39429403 node_paths=PackedStringArray("portal_a", "portal_b") instance=ExtResource("2_ddt75")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.18035257, 1.0004303, 2.0912304)
+portal_a = NodePath("../PortalA")
+portal_b = NodePath("../PortalB")
+
+[node name="PortalA" parent="." unique_id=213219110 node_paths=PackedStringArray("outro_portal") instance=ExtResource("3_4o6ro")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.5, 10.737645, 5.2917023)
+outro_portal = NodePath("../PortalB")
+
+[node name="PortalB" parent="." unique_id=1739151167 node_paths=PackedStringArray("outro_portal") instance=ExtResource("3_4o6ro")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.713691, 11.082322, 3.5405467)
+outro_portal = NodePath("../PortalA")
+
+[node name="DirectionalLight3D2" type="DirectionalLight3D" parent="." unique_id=1930333628]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, 0, 20.385105, 0)

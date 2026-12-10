@@ -17,6 +17,7 @@ tonemap_mode = 3
 tonemap_exposure = 1.2
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_8p6ll"]
+albedo_color = Color(0.35, 0.38, 0.42, 1)
 
 [sub_resource type="BoxMesh" id="BoxMesh_ggrw3"]
 material = SubResource("StandardMaterial3D_8p6ll")

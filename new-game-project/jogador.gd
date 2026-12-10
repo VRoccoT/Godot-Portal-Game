@@ -15,6 +15,8 @@ var frame_impacto_chao: int = -1
 @onready var camera_pivot: Node3D = $CameraPivot
 @onready var camera: Camera3D = $CameraPivot/Camera3D
 @onready var raycast: RayCast3D = $CameraPivot/Camera3D/PortalRayCast
+@onready var anim_player: AnimationPlayer = $CharacterBody3D/AnimationPlayer
+@onready var model: Node3D = $CharacterBody3D
 
 func _ready() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
@@ -54,7 +56,6 @@ func _desativar_portais() -> void:
 func _atirar_portal(portal_alvo: Node3D) -> void:
 	if not portal_alvo or not raycast.is_colliding():
 		return
-
 	var ponto_impacto: Vector3 = raycast.get_collision_point()
 	var normal_parede: Vector3 = raycast.get_collision_normal()
 
@@ -97,15 +98,19 @@ func _physics_process(delta: float) -> void:
 		if direction:
 			velocity.x = direction.x * SPEED
 			velocity.z = direction.z * SPEED
+			if is_on_floor():
+				anim_player.play("Run")
 		else:
 			velocity.x = move_toward(velocity.x, 0, SPEED)
 			velocity.z = move_toward(velocity.z, 0, SPEED)
+			anim_player.play("Idle")
 
 	var estava_no_chao: bool = is_on_floor()
 	var velocidade_antes_colisao: Vector3 = velocity
 
 	move_and_slide()
-
+	
+	
 	if not is_on_floor():
 		velocidade_impacto_chao = Vector3.ZERO
 		frame_impacto_chao = -1
@@ -118,7 +123,7 @@ func _physics_process(delta: float) -> void:
 		if Engine.get_physics_frames() - frame_impacto_chao > 4:
 			velocidade_impacto_chao = Vector3.ZERO
 			frame_impacto_chao = -1
-		
+
 
 func obter_velocidade_entrada_portal() -> Vector3:
 	if is_on_floor() and frame_impacto_chao >= 0:
