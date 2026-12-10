@@ -18,6 +18,7 @@ var portal_onde_bloco_esta: Node3D = null # Guarda o portal de saída caso o blo
 @onready var PontoSegurar: Marker3D = $CameraPivot/Camera3D/PontoSegurar
 
 func _ready() -> void:
+	add_to_group("jogador")
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	_desativar_portais()
 
@@ -81,21 +82,48 @@ func _soltar_objeto() -> void:
 func _desativar_portais() -> void:
 	for p in [portal_a, portal_b]:
 		if p:
-			if p.has_method("_garantir_colisao_restaurada"):
-				p._garantir_colisao_restaurada(self)
+			if p.has_method("liberar_todas_excecoes"):
+				p.liberar_todas_excecoes()
 			if "parede_apoiada" in p:
 				p.parede_apoiada = null
 			if "jogador_na_area" in p:
 				p.jogador_na_area = null
 			p.visible = false
 
+# Raio que ignora corpos dinâmicos (blocos carregáveis): o portal só pode ser colocado
+# em superfícies estáticas, então um bloco na frente não "rouba" o tiro.
+func _intersectar_ignorando_blocos(origem: Vector3, destino: Vector3) -> Dictionary:
+	var space_state := get_world_3d().direct_space_state
+	var excluidos: Array[RID] = [get_rid()]
+	if is_instance_valid(objeto_segurado):
+		excluidos.append(objeto_segurado.get_rid())
+	for i in 16:
+		var query := PhysicsRayQueryParameters3D.create(origem, destino)
+		query.exclude = excluidos
+		query.collision_mask = raycast.collision_mask
+		var hit: Dictionary = space_state.intersect_ray(query)
+		if hit.is_empty():
+			return hit
+		var col: Object = hit.collider
+		if col is RigidBody3D:
+			excluidos.append((col as RigidBody3D).get_rid())
+			continue
+		return hit
+	return {}
+
 func _atirar_portal(portal_alvo: Node3D) -> void:
-	if not portal_alvo or not raycast.is_colliding():
+	if not portal_alvo:
 		return
 
-	var ponto_impacto: Vector3 = raycast.get_collision_point()
-	var normal_parede: Vector3 = raycast.get_collision_normal().normalized()
-	var colisor_atingido := raycast.get_collider() as CollisionObject3D
+	var origem_tiro: Vector3 = camera.global_position
+	var destino_tiro: Vector3 = camera.to_global(raycast.target_position)
+	var hit_tiro: Dictionary = _intersectar_ignorando_blocos(origem_tiro, destino_tiro)
+	if hit_tiro.is_empty():
+		return
+
+	var ponto_impacto: Vector3 = hit_tiro.position
+	var normal_parede: Vector3 = hit_tiro.normal.normalized()
+	var colisor_atingido := hit_tiro.collider as CollisionObject3D
 
 	# Define o vetor "Up" (para cima) local do portal conforme a superfície atingida
 	var vetor_up: Vector3 = Vector3.UP
@@ -110,7 +138,6 @@ func _atirar_portal(portal_alvo: Node3D) -> void:
 
 	# Origem de teste levemente desencostada da superfície (0.15m) para os raios laterais correrem livres
 	var origem_teste: Vector3 = ponto_impacto + (normal_parede * 0.15)
-	var space_state := get_world_3d().direct_space_state
 	var ajuste_posicao: Vector3 = Vector3.ZERO
 
 	# Testa as 4 bordas do retângulo do portal (largura 2.0m -> meia 1.0m | altura 3.5m -> meia 1.75m)
@@ -124,12 +151,7 @@ func _atirar_portal(portal_alvo: Node3D) -> void:
 	for c in checagens:
 		var dir: Vector3 = c["dir"]
 		var raio: float = c["raio"]
-		var query := PhysicsRayQueryParameters3D.create(origem_teste, origem_teste + dir * raio)
-		query.exclude = [self]
-		if is_instance_valid(objeto_segurado):
-			query.exclude.append(objeto_segurado)
-		
-		var hit: Dictionary = space_state.intersect_ray(query)
+		var hit: Dictionary = _intersectar_ignorando_blocos(origem_teste, origem_teste + dir * raio)
 		if not hit.is_empty():
 			var dist_encontrada: float = origem_teste.distance_to(hit.position)
 			ajuste_posicao -= dir * (raio - dist_encontrada)
@@ -146,8 +168,8 @@ func _atirar_portal(portal_alvo: Node3D) -> void:
 				return
 
 	# Restaura a colisão e limpa estado antes de mover o portal para o novo local
-	if portal_alvo.has_method("_garantir_colisao_restaurada"):
-		portal_alvo._garantir_colisao_restaurada(self)
+	if portal_alvo.has_method("liberar_todas_excecoes"):
+		portal_alvo.liberar_todas_excecoes()
 	if "jogador_na_area" in portal_alvo:
 		portal_alvo.jogador_na_area = null
 

@@ -5,6 +5,9 @@ uniform sampler2D portal_texture : filter_linear;
 uniform bool portal_ativo = false;
 uniform vec3 cor_fechado : source_color = vec3(0.35, 0.35, 0.35);
 uniform float correcao_contraste : hint_range(2.0, 3.0) = 2.55;
+// Usado pelas telas dos níveis internos da recursão (desenhadas dentro de um SubViewport
+// com exposição própria): divide pela exposição para a cor passar idêntica de nível a nível.
+uniform float divisor_exposicao : hint_range(0.1, 4.0) = 1.0;
 
 // Novos parâmetros para a borda colorida de cada portal
 uniform vec3 cor_borda : source_color = vec3(0.0, 0.65, 1.0); // Azul padrão
@@ -30,7 +33,7 @@ void fragment() {
 		ALBEDO = cor_borda;
 	} else if (portal_ativo) {
 		vec3 cor_srgb = texture(portal_texture, SCREEN_UV).rgb;
-		ALBEDO = srgb_para_linear(cor_srgb);
+		ALBEDO = srgb_para_linear(cor_srgb) / divisor_exposicao;
 	} else {
 		ALBEDO = cor_fechado;
 	}

@@ -87,3 +87,27 @@ corte_b_cam={
 "type": "vec3",
 "value": Vector3(0, 0, 0)
 }
+corte_a_cam2={
+"type": "vec3",
+"value": Vector3(0, 0, 0)
+}
+corte_a_cam3={
+"type": "vec3",
+"value": Vector3(0, 0, 0)
+}
+corte_a_cam4={
+"type": "vec3",
+"value": Vector3(0, 0, 0)
+}
+corte_b_cam2={
+"type": "vec3",
+"value": Vector3(0, 0, 0)
+}
+corte_b_cam3={
+"type": "vec3",
+"value": Vector3(0, 0, 0)
+}
+corte_b_cam4={
+"type": "vec3",
+"value": Vector3(0, 0, 0)
+}
