@@ -11,7 +11,7 @@ config_version=5
 [application]
 
 config/name="New Game Project"
-run/main_scene="uid://l68shjfx8bi1"
+run/main_scene="uid://cl5m5nc6tbfcg"
 config/features=PackedStringArray("4.7", "Forward Plus")
 config/icon="res://icon.svg"
 
@@ -19,6 +19,10 @@ config/icon="res://icon.svg"
 
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
+
+[filesystem]
+
+import/blender/enabled=false
 
 [input]
 
@@ -75,6 +79,18 @@ corte_a_cam={
 "type": "vec3",
 "value": Vector3(0, 0, 0)
 }
+corte_a_cam2={
+"type": "vec3",
+"value": Vector3(0, 0, 0)
+}
+corte_a_cam3={
+"type": "vec3",
+"value": Vector3(0, 0, 0)
+}
+corte_a_cam4={
+"type": "vec3",
+"value": Vector3(0, 0, 0)
+}
 corte_b_pos={
 "type": "vec3",
 "value": Vector3(0, 0, 0)
@@ -84,6 +100,18 @@ corte_b_normal={
 "value": Vector3(0, 0, 0)
 }
 corte_b_cam={
+"type": "vec3",
+"value": Vector3(0, 0, 0)
+}
+corte_b_cam2={
+"type": "vec3",
+"value": Vector3(0, 0, 0)
+}
+corte_b_cam3={
+"type": "vec3",
+"value": Vector3(0, 0, 0)
+}
+corte_b_cam4={
 "type": "vec3",
 "value": Vector3(0, 0, 0)
 }

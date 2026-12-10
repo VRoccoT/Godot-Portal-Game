@@ -6,35 +6,50 @@ uniform sampler2D textura_albedo : source_color, filter_linear_mipmap;
 uniform bool usar_textura = false;
 uniform float roughness : hint_range(0.0, 1.0) = 0.8;
 
-// Plano de corte quando a CameraDoPortalA está renderizando (corta atrás do Portal B)
+// Plano de corte para a cadeia de câmeras do Portal A (corta atrás do Portal B)
 global uniform vec3 corte_a_pos;
 global uniform vec3 corte_a_normal;
 global uniform vec3 corte_a_cam;
+global uniform vec3 corte_a_cam2;
+global uniform vec3 corte_a_cam3;
+global uniform vec3 corte_a_cam4;
 
-// Plano de corte quando a CameraDoPortalB está renderizando (corta atrás do Portal A)
+// Plano de corte para a cadeia de câmeras do Portal B (corta atrás do Portal A)
 global uniform vec3 corte_b_pos;
 global uniform vec3 corte_b_normal;
 global uniform vec3 corte_b_cam;
+global uniform vec3 corte_b_cam2;
+global uniform vec3 corte_b_cam3;
+global uniform vec3 corte_b_cam4;
 
 varying vec3 pos_mundo;
+
+bool mesma_pos(vec3 a, vec3 b) {
+	vec3 d = a - b;
+	return dot(d, d) < 0.0025; // equivale a distance(a, b) < 0.05 sem sqrt
+}
 
 void vertex() {
 	pos_mundo = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 }
 
 void fragment() {
-	// Verifica se quem está renderizando agora é a CameraDoPortalA
-	if (length(corte_a_normal) > 0.1 && distance(CAMERA_POSITION_WORLD, corte_a_cam) < 0.05) {
-		float dist_a = dot(pos_mundo - corte_a_pos, normalize(corte_a_normal));
-		if (dist_a < -0.02) {
+	vec3 cam = CAMERA_POSITION_WORLD;
+
+	// Cadeia do Portal A (níveis 1 a 4): descarta geometria atrás do Portal B
+	if (dot(corte_a_normal, corte_a_normal) > 0.01 && (
+			mesma_pos(cam, corte_a_cam) || mesma_pos(cam, corte_a_cam2) ||
+			mesma_pos(cam, corte_a_cam3) || mesma_pos(cam, corte_a_cam4))) {
+		if (dot(pos_mundo - corte_a_pos, normalize(corte_a_normal)) < -0.02) {
 			discard;
 		}
 	}
 
-	// Verifica se quem está renderizando agora é a CameraDoPortalB
-	if (length(corte_b_normal) > 0.1 && distance(CAMERA_POSITION_WORLD, corte_b_cam) < 0.05) {
-		float dist_b = dot(pos_mundo - corte_b_pos, normalize(corte_b_normal));
-		if (dist_b < -0.02) {
+	// Cadeia do Portal B (níveis 1 a 4): descarta geometria atrás do Portal A
+	if (dot(corte_b_normal, corte_b_normal) > 0.01 && (
+			mesma_pos(cam, corte_b_cam) || mesma_pos(cam, corte_b_cam2) ||
+			mesma_pos(cam, corte_b_cam3) || mesma_pos(cam, corte_b_cam4))) {
+		if (dot(pos_mundo - corte_b_pos, normalize(corte_b_normal)) < -0.02) {
 			discard;
 		}
 	}

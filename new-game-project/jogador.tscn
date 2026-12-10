@@ -1,10 +1,9 @@
 [gd_scene format=3 uid="uid://dw010c62ceub8"]
 
 [ext_resource type="Script" uid="uid://bmwmmlm7sgb3f" path="res://jogador.gd" id="1_yuxfx"]
+[ext_resource type="PackedScene" uid="uid://c6n3ge72lrut3" path="res://spacesuit.tscn" id="2_c2wt1"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_ggrw3"]
-
-[sub_resource type="CapsuleMesh" id="CapsuleMesh_qc3e3"]
 
 [node name="Jogador" type="CharacterBody3D" unique_id=39429403]
 script = ExtResource("1_yuxfx")
@@ -12,18 +11,12 @@ script = ExtResource("1_yuxfx")
 [node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=402133478]
 shape = SubResource("CapsuleShape3D_ggrw3")
 
-[node name="MeshInstance3D" type="MeshInstance3D" parent="." unique_id=487517060]
-layers = 2
-mesh = SubResource("CapsuleMesh_qc3e3")
-
 [node name="CameraPivot" type="Node3D" parent="." unique_id=917754040]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 0)
 
 [node name="Camera3D" type="Camera3D" parent="CameraPivot" unique_id=1324746841]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.006147146, 0.06762278, -0.39028192)
 cull_mask = 1048573
-
-[node name="PontoSegurar" type="Marker3D" parent="CameraPivot/Camera3D" unique_id=1712013204]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.19999999, -2)
 
 [node name="PortalRayCast" type="RayCast3D" parent="CameraPivot/Camera3D" unique_id=1678605973]
 target_position = Vector3(0, 0, -50)
@@ -41,3 +34,6 @@ grow_vertical = 2
 custom_minimum_size = Vector2(4, 4)
 layout_mode = 2
 mouse_filter = 2
+
+[node name="CharacterBody3D" parent="." unique_id=1184243901 instance=ExtResource("2_c2wt1")]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0, -1, 0)
