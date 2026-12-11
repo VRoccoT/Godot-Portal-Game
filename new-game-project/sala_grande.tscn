@@ -1,171 +1,470 @@
 [gd_scene format=3 uid="uid://cl5m5nc6tbfcg"]
 
-[ext_resource type="Script" uid="uid://d3k0dxuwtxidm" path="res://sala_grande.gd" id="1_pnrnp"]
 [ext_resource type="PackedScene" uid="uid://dw010c62ceub8" path="res://jogador.tscn" id="2_ddt75"]
 [ext_resource type="Texture2D" uid="uid://d30jv3l68sw1h" path="res://Textures/T_Trim_02_BaseColor_Blue.png" id="2_gli1d"]
 [ext_resource type="Texture2D" uid="uid://crqyl3hqp3bw3" path="res://Textures/T_Trim_02_BaseColor_Red.png" id="2_koanj"]
 [ext_resource type="Texture2D" uid="uid://bai1pil4sqqjv" path="res://Textures/T_PaddedWall_BaseColor.png" id="2_qcysa"]
 [ext_resource type="PackedScene" uid="uid://dof5o4jaeea7i" path="res://portal.tscn" id="3_4o6ro"]
 [ext_resource type="Texture2D" uid="uid://cjf4182up6hpb" path="res://Textures/T_Trim_01_BaseColor_Red.png" id="3_gli1d"]
+[ext_resource type="Texture2D" uid="uid://cigqs8i5bmrmk" path="res://Textures/T_Trim_01_BaseColor.png" id="6_6j2yv"]
+[ext_resource type="Shader" uid="uid://bsg3ebrrbsu3h" path="res://CenarioComCorte.gdshader" id="8_clipping"]
+[ext_resource type="PackedScene" uid="uid://bdp1wso4lgekc" path="res://bloco.tscn" id="9_bloco"]
+[ext_resource type="Texture2D" uid="uid://c3fmr4bse1gsr" path="res://Ceu/AllSkyFree_Sky_ClearBlueSky_Equirect.png" id="10_allsky"]
+[ext_resource type="PackedScene" uid="uid://dhna73skdi5lq" path="res://MenuControles.tscn" id="11_6b40i"]
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ddt75"]
-albedo_color = Color(0.22, 0.24, 0.28, 1)
-albedo_texture = ExtResource("2_gli1d")
-roughness = 0.8
+[sub_resource type="ShaderMaterial" id="clip_0"]
+render_priority = 0
+shader = ExtResource("8_clipping")
+shader_parameter/cor_albedo = Color(0.68, 0.72, 0.8, 1)
+shader_parameter/textura_albedo = ExtResource("2_gli1d")
+shader_parameter/usar_textura = true
+shader_parameter/usar_projecao_mundo = true
+shader_parameter/escala_textura_mundo = 0.2
+shader_parameter/roughness = 0.8
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_4o6ro"]
-albedo_texture = ExtResource("2_koanj")
-uv1_scale = Vector3(0.1, 0.1, 0.1)
-uv1_triplanar = true
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_vgx4s"]
-albedo_texture = ExtResource("3_gli1d")
-metallic = 0.5
-uv1_scale = Vector3(0.1, 0.1, 0.1)
-uv1_triplanar = true
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_vdn8c"]
-albedo_texture = ExtResource("2_koanj")
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_6j2yv"]
-albedo_texture = ExtResource("2_koanj")
-uv1_scale = Vector3(0.1, 0.1, 0.1)
-uv1_triplanar = true
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_6b40i"]
-albedo_texture = ExtResource("2_gli1d")
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_qcysa"]
-albedo_color = Color(0.85, 0.42, 0.18, 1)
-albedo_texture = ExtResource("2_qcysa")
-uv1_scale = Vector3(0.1, 0.1, 0.1)
-uv1_triplanar = true
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_koanj"]
-transparency = 1
-albedo_color = Color(1, 1, 1, 0.23529412)
-
-[node name="sala_grande" type="Node3D" unique_id=1478745096]
-script = ExtResource("1_pnrnp")
-
-[node name="ArenaGeometry" type="CSGCombiner3D" parent="." unique_id=1881861045]
-use_collision = true
-
-[node name="Floor" type="CSGBox3D" parent="ArenaGeometry" unique_id=1270790865]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0020828247, -0.4509518, -0.0010128021)
+[sub_resource type="BoxMesh" id="mesh_0"]
+material = SubResource("clip_0")
 size = Vector3(30, 1, 30)
-material = SubResource("StandardMaterial3D_ddt75")
 
-[node name="Floor2" type="CSGBox3D" parent="ArenaGeometry" unique_id=798657703]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 30)
+[sub_resource type="BoxShape3D" id="shape_0"]
 size = Vector3(30, 1, 30)
-material = SubResource("StandardMaterial3D_ddt75")
 
-[node name="WallNorth" type="CSGBox3D" parent="ArenaGeometry" unique_id=63042990]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4, -15)
-size = Vector3(30, 8, 1)
-material = SubResource("StandardMaterial3D_4o6ro")
+[sub_resource type="BoxMesh" id="mesh_1"]
+material = SubResource("clip_0")
+size = Vector3(30, 1, 30)
 
-[node name="WallSouth" type="CSGBox3D" parent="ArenaGeometry" unique_id=1180824468]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4, 15)
-size = Vector3(30, 8, 1)
-material = SubResource("StandardMaterial3D_vgx4s")
+[sub_resource type="BoxShape3D" id="shape_1"]
+size = Vector3(30, 1, 30)
 
-[node name="WallSouth2" type="CSGBox3D" parent="ArenaGeometry" unique_id=1654348981]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4, 45)
-size = Vector3(30, 8, 1)
-material = SubResource("StandardMaterial3D_vgx4s")
+[sub_resource type="ShaderMaterial" id="clip_1"]
+render_priority = 0
+shader = ExtResource("8_clipping")
+shader_parameter/cor_albedo = Color(1, 1, 1, 1)
+shader_parameter/textura_albedo = ExtResource("2_koanj")
+shader_parameter/usar_textura = true
+shader_parameter/usar_projecao_mundo = true
+shader_parameter/escala_textura_mundo = 0.2
+shader_parameter/roughness = 0.8
 
-[node name="WallEast" type="CSGBox3D" parent="ArenaGeometry" unique_id=98144599]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15, 4, 0)
-size = Vector3(1, 8, 30)
-material = SubResource("StandardMaterial3D_4o6ro")
+[sub_resource type="BoxMesh" id="mesh_2"]
+material = SubResource("clip_1")
+size = Vector3(30, 8.5, 1)
 
-[node name="WallEast2" type="CSGBox3D" parent="ArenaGeometry" unique_id=69306165]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15, 4, 30)
-size = Vector3(1, 8, 30)
-material = SubResource("StandardMaterial3D_4o6ro")
+[sub_resource type="BoxShape3D" id="shape_2"]
+size = Vector3(30, 8.5, 1)
 
-[node name="WallWest" type="CSGBox3D" parent="ArenaGeometry" unique_id=1678669538]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15, 4, 0)
-material_override = SubResource("StandardMaterial3D_vdn8c")
-size = Vector3(1, 8, 30)
-material = SubResource("StandardMaterial3D_6j2yv")
+[sub_resource type="ShaderMaterial" id="clip_2"]
+render_priority = 0
+shader = ExtResource("8_clipping")
+shader_parameter/cor_albedo = Color(1, 1, 1, 1)
+shader_parameter/textura_albedo = ExtResource("3_gli1d")
+shader_parameter/usar_textura = true
+shader_parameter/usar_projecao_mundo = true
+shader_parameter/escala_textura_mundo = 0.2
+shader_parameter/roughness = 0.8
 
-[node name="WallWest2" type="CSGBox3D" parent="ArenaGeometry" unique_id=770865500]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15, 4, 30)
-material_override = SubResource("StandardMaterial3D_vdn8c")
-size = Vector3(1, 8, 30)
-material = SubResource("StandardMaterial3D_6j2yv")
+[sub_resource type="BoxMesh" id="mesh_3"]
+material = SubResource("clip_2")
+size = Vector3(30, 8.5, 1)
 
-[node name="UpperPlatform" type="CSGBox3D" parent="ArenaGeometry" unique_id=1031322877]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, -11)
-material_override = SubResource("StandardMaterial3D_6b40i")
+[sub_resource type="BoxShape3D" id="shape_3"]
+size = Vector3(30, 8.5, 1)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_8e511"]
+render_priority = 0
+shader = ExtResource("8_clipping")
+shader_parameter/cor_albedo = Color(1, 1, 1, 1)
+shader_parameter/textura_albedo = ExtResource("3_gli1d")
+shader_parameter/usar_textura = true
+shader_parameter/usar_projecao_mundo = true
+shader_parameter/escala_textura_mundo = 0.2
+shader_parameter/roughness = 0.8
+
+[sub_resource type="BoxMesh" id="BoxMesh_ggrw3"]
+material = SubResource("ShaderMaterial_8e511")
+size = Vector3(17, 8.5, 1)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_c4fn7"]
+size = Vector3(17, 8.5, 1)
+
+[sub_resource type="BoxMesh" id="mesh_4"]
+material = SubResource("clip_1")
+size = Vector3(1, 8.5, 30)
+
+[sub_resource type="BoxShape3D" id="shape_4"]
+size = Vector3(1, 8.5, 30)
+
+[sub_resource type="BoxMesh" id="mesh_5"]
+material = SubResource("clip_1")
+size = Vector3(1, 8.5, 30)
+
+[sub_resource type="BoxShape3D" id="shape_5"]
+size = Vector3(1, 8.5, 30)
+
+[sub_resource type="ShaderMaterial" id="clip_3"]
+render_priority = 0
+shader = ExtResource("8_clipping")
+shader_parameter/cor_albedo = Color(1, 1, 1, 1)
+shader_parameter/textura_albedo = ExtResource("2_koanj")
+shader_parameter/usar_textura = true
+shader_parameter/usar_projecao_mundo = true
+shader_parameter/escala_textura_mundo = 0.2
+shader_parameter/roughness = 0.8
+
+[sub_resource type="BoxMesh" id="mesh_6"]
+material = SubResource("clip_3")
+size = Vector3(1, 8.5, 30)
+
+[sub_resource type="BoxShape3D" id="shape_6"]
+size = Vector3(1, 8.5, 30)
+
+[sub_resource type="BoxMesh" id="mesh_7"]
+material = SubResource("clip_3")
+size = Vector3(1, 8.5, 30)
+
+[sub_resource type="BoxShape3D" id="shape_7"]
+size = Vector3(1, 8.5, 30)
+
+[sub_resource type="ShaderMaterial" id="clip_5"]
+render_priority = 0
+shader = ExtResource("8_clipping")
+shader_parameter/cor_albedo = Color(1, 1, 1, 1)
+shader_parameter/textura_albedo = ExtResource("2_gli1d")
+shader_parameter/usar_textura = true
+shader_parameter/usar_projecao_mundo = true
+shader_parameter/escala_textura_mundo = 0.2
+shader_parameter/roughness = 0.8
+
+[sub_resource type="BoxMesh" id="mesh_8"]
+material = SubResource("clip_5")
+size = Vector3(30, 5, 7)
+
+[sub_resource type="BoxShape3D" id="shape_8"]
+size = Vector3(30, 5, 7)
+
+[sub_resource type="BoxMesh" id="mesh_9"]
+material = SubResource("clip_5")
+size = Vector3(30, 3, 7)
+
+[sub_resource type="BoxShape3D" id="shape_9"]
 size = Vector3(28, 3, 7)
-material = SubResource("StandardMaterial3D_qcysa")
 
-[node name="UpperPlatform2" type="CSGBox3D" parent="ArenaGeometry" unique_id=1266322594]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 41.773)
-material_override = SubResource("StandardMaterial3D_6b40i")
-size = Vector3(28, 3, 7)
-material = SubResource("StandardMaterial3D_qcysa")
+[sub_resource type="BoxMesh" id="mesh_10"]
+material = SubResource("clip_1")
+size = Vector3(2, 8, 2.5)
 
-[node name="ArchPillarL" type="CSGBox3D" parent="ArenaGeometry" unique_id=1060340185]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.5, 3, 25)
-size = Vector3(2, 8, 2)
-material = SubResource("StandardMaterial3D_4o6ro")
+[sub_resource type="BoxShape3D" id="shape_10"]
+size = Vector3(2, 8, 2.5)
 
-[node name="ArchPillarR" type="CSGBox3D" parent="ArenaGeometry" unique_id=1427101054]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.5, 3, 25)
-size = Vector3(2, 8, 2)
-material = SubResource("StandardMaterial3D_4o6ro")
+[sub_resource type="BoxMesh" id="mesh_11"]
+material = SubResource("clip_1")
+size = Vector3(2, 8, 2.5)
 
-[node name="ArchTop" type="CSGBox3D" parent="ArenaGeometry" unique_id=589247868]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7.5, 25)
-size = Vector3(9, 1, 2)
-material = SubResource("StandardMaterial3D_qcysa")
+[sub_resource type="BoxShape3D" id="shape_11"]
+size = Vector3(2, 8, 2.5)
 
-[node name="Cover1" type="CSGBox3D" parent="ArenaGeometry" unique_id=228497053]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0.6, 7)
-size = Vector3(3.5, 2, 2)
-material = SubResource("StandardMaterial3D_4o6ro")
+[sub_resource type="ShaderMaterial" id="clip_6"]
+render_priority = 0
+shader = ExtResource("8_clipping")
+shader_parameter/cor_albedo = Color(0.85, 0.42, 0.18, 1)
+shader_parameter/textura_albedo = ExtResource("2_qcysa")
+shader_parameter/usar_textura = true
+shader_parameter/usar_projecao_mundo = true
+shader_parameter/escala_textura_mundo = 0.2
+shader_parameter/roughness = 0.8
 
-[node name="Cover2" type="CSGBox3D" parent="ArenaGeometry" unique_id=181349837]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0.6, 7)
-size = Vector3(2, 2, 3.5)
-material = SubResource("StandardMaterial3D_4o6ro")
+[sub_resource type="BoxMesh" id="mesh_12"]
+material = SubResource("clip_6")
+size = Vector3(9, 1, 2.5)
 
-[node name="WallHole" type="CSGBox3D" parent="ArenaGeometry" unique_id=148575743]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.359, 2.817, 15)
-transparency = 0.8
-operation = 2
-size = Vector3(9, 4, 1)
+[sub_resource type="BoxShape3D" id="shape_12"]
+size = Vector3(9, 1, 2.5)
 
-[node name="Window" type="CSGBox3D" parent="ArenaGeometry" unique_id=1747343072]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.35, 2.817, 15)
-transparency = 1.0
-size = Vector3(9, 4, 1)
-material = SubResource("StandardMaterial3D_koanj")
+[sub_resource type="BoxMesh" id="mesh_13"]
+material = SubResource("clip_1")
+size = Vector3(4, 2, 2.5)
 
-[node name="CSGCylinder3D" type="CSGCylinder3D" parent="ArenaGeometry" unique_id=706977932]
-transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, -6, 1.5, 15)
-operation = 2
-height = 1.0
+[sub_resource type="BoxShape3D" id="shape_13"]
+size = Vector3(4, 2, 2.5)
+
+[sub_resource type="BoxMesh" id="mesh_14"]
+material = SubResource("clip_1")
+size = Vector3(2.5, 2, 3.5)
+
+[sub_resource type="BoxShape3D" id="shape_14"]
+size = Vector3(2.5, 2, 3.5)
+
+[sub_resource type="BoxMesh" id="mesh_15"]
+material = SubResource("clip_2")
+size = Vector3(5.141, 8.5, 1)
+
+[sub_resource type="BoxShape3D" id="shape_15"]
+size = Vector3(5.141, 8.5, 1)
+
+[sub_resource type="BoxMesh" id="mesh_17"]
+material = SubResource("clip_2")
+size = Vector3(9, 1.317, 1)
+
+[sub_resource type="BoxShape3D" id="shape_17"]
+size = Vector3(9, 1.317, 1)
+
+[sub_resource type="BoxMesh" id="mesh_18"]
+material = SubResource("clip_2")
+size = Vector3(9, 3.183, 1)
+
+[sub_resource type="BoxShape3D" id="shape_18"]
+size = Vector3(9, 3.183, 1)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_c4fn7"]
+render_priority = 0
+shader = ExtResource("8_clipping")
+shader_parameter/cor_albedo = Color(1, 1, 1, 1)
+shader_parameter/textura_albedo = ExtResource("6_6j2yv")
+shader_parameter/usar_textura = true
+shader_parameter/usar_projecao_mundo = true
+shader_parameter/escala_textura_mundo = 0.2
+shader_parameter/roughness = 0.8
+
+[sub_resource type="BoxMesh" id="BoxMesh_s70hq"]
+material = SubResource("ShaderMaterial_c4fn7")
+size = Vector3(10, 1, 1)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_f8k2k"]
+size = Vector3(10, 1, 1)
+
+[sub_resource type="PanoramaSkyMaterial" id="ProceduralSkyMaterial_8e511"]
+panorama = ExtResource("10_allsky")
+
+[sub_resource type="Sky" id="Sky_s70hq"]
+sky_material = SubResource("ProceduralSkyMaterial_8e511")
+
+[sub_resource type="Environment" id="Environment_ggrw3"]
+background_mode = 2
+sky = SubResource("Sky_s70hq")
+ambient_light_source = 2
+ambient_light_color = Color(0.82, 0.88, 1, 1)
+ambient_light_sky_contribution = 0.0
+ambient_light_energy = 0.85
+tonemap_mode = 3
+tonemap_exposure = 1.2
+
+[node name="sala_grande" type="Node3D" unique_id=1989301037]
+
+[node name="ArenaGeometry" type="Node3D" parent="." unique_id=1758203359]
+
+[node name="Floor" type="StaticBody3D" parent="ArenaGeometry" unique_id=1684500504]
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="ArenaGeometry/Floor" unique_id=2055501810]
+mesh = SubResource("mesh_0")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="ArenaGeometry/Floor" unique_id=1819955192]
+shape = SubResource("shape_0")
+
+[node name="Floor2" type="StaticBody3D" parent="ArenaGeometry" unique_id=88105064]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 30)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="ArenaGeometry/Floor2" unique_id=1866433500]
+mesh = SubResource("mesh_1")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="ArenaGeometry/Floor2" unique_id=1434581532]
+shape = SubResource("shape_1")
+
+[node name="WallNorth" type="StaticBody3D" parent="ArenaGeometry" unique_id=841628810]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.25, -15)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="ArenaGeometry/WallNorth" unique_id=1665320694]
+mesh = SubResource("mesh_2")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="ArenaGeometry/WallNorth" unique_id=165138450]
+shape = SubResource("shape_2")
+
+[node name="WallSouth2" type="StaticBody3D" parent="ArenaGeometry" unique_id=372339327]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.25, 45)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="ArenaGeometry/WallSouth2" unique_id=1591847442]
+mesh = SubResource("mesh_3")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="ArenaGeometry/WallSouth2" unique_id=1129509824]
+shape = SubResource("shape_3")
+
+[node name="StaticBody3D" type="StaticBody3D" parent="ArenaGeometry" unique_id=227570963]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.663, 4.5, 14.969)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="ArenaGeometry/StaticBody3D" unique_id=1390760796]
+mesh = SubResource("BoxMesh_ggrw3")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="ArenaGeometry/StaticBody3D" unique_id=698559262]
+shape = SubResource("BoxShape3D_c4fn7")
+
+[node name="WallEast" type="StaticBody3D" parent="ArenaGeometry" unique_id=321058543]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15, 4.173974, 0)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="ArenaGeometry/WallEast" unique_id=401111263]
+mesh = SubResource("mesh_4")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="ArenaGeometry/WallEast" unique_id=103001596]
+shape = SubResource("shape_4")
+
+[node name="WallEast2" type="StaticBody3D" parent="ArenaGeometry" unique_id=818364856]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15, 4.25, 30)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="ArenaGeometry/WallEast2" unique_id=1601848827]
+mesh = SubResource("mesh_5")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="ArenaGeometry/WallEast2" unique_id=946200894]
+shape = SubResource("shape_5")
+
+[node name="WallWest" type="StaticBody3D" parent="ArenaGeometry" unique_id=1748887871]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15, 4.7037964, -0.5794277)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="ArenaGeometry/WallWest" unique_id=1215491886]
+mesh = SubResource("mesh_6")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="ArenaGeometry/WallWest" unique_id=1071727912]
+shape = SubResource("shape_6")
+
+[node name="WallWest2" type="StaticBody3D" parent="ArenaGeometry" unique_id=375357874]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15, 4.7037964, 29.438526)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="ArenaGeometry/WallWest2" unique_id=2126113471]
+mesh = SubResource("mesh_7")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="ArenaGeometry/WallWest2" unique_id=1609715321]
+shape = SubResource("shape_7")
+
+[node name="UpperPlatform" type="StaticBody3D" parent="ArenaGeometry" unique_id=1162858842]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, -11)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="ArenaGeometry/UpperPlatform" unique_id=1564755731]
+mesh = SubResource("mesh_8")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="ArenaGeometry/UpperPlatform" unique_id=293444800]
+shape = SubResource("shape_8")
+
+[node name="UpperPlatform2" type="StaticBody3D" parent="ArenaGeometry" unique_id=1900437002]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.15657234, 2, 41.773)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="ArenaGeometry/UpperPlatform2" unique_id=431200379]
+mesh = SubResource("mesh_9")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="ArenaGeometry/UpperPlatform2" unique_id=405500830]
+shape = SubResource("shape_9")
+
+[node name="ArchPillarL" type="StaticBody3D" parent="ArenaGeometry" unique_id=254736418]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.5, 3.5, 25)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="ArenaGeometry/ArchPillarL" unique_id=1162933874]
+mesh = SubResource("mesh_10")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="ArenaGeometry/ArchPillarL" unique_id=1074367792]
+shape = SubResource("shape_10")
+
+[node name="ArchPillarR" type="StaticBody3D" parent="ArenaGeometry" unique_id=313140747]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.5, 3.5, 25)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="ArenaGeometry/ArchPillarR" unique_id=1546180461]
+mesh = SubResource("mesh_11")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="ArenaGeometry/ArchPillarR" unique_id=396170433]
+shape = SubResource("shape_11")
+
+[node name="ArchTop" type="StaticBody3D" parent="ArenaGeometry" unique_id=379888806]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 8, 25)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="ArenaGeometry/ArchTop" unique_id=1555736933]
+mesh = SubResource("mesh_12")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="ArenaGeometry/ArchTop" unique_id=761762070]
+shape = SubResource("shape_12")
+
+[node name="Cover1" type="StaticBody3D" parent="ArenaGeometry" unique_id=1395471389]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 1.1, 7)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="ArenaGeometry/Cover1" unique_id=310059082]
+mesh = SubResource("mesh_13")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="ArenaGeometry/Cover1" unique_id=197565428]
+shape = SubResource("shape_13")
+
+[node name="Cover2" type="StaticBody3D" parent="ArenaGeometry" unique_id=483433921]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 1.1, 7)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="ArenaGeometry/Cover2" unique_id=709591977]
+mesh = SubResource("mesh_14")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="ArenaGeometry/Cover2" unique_id=1326231129]
+shape = SubResource("shape_14")
+
+[node name="WallSouthLeft" type="StaticBody3D" parent="ArenaGeometry" unique_id=1129205709]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.4295, 4.7629166, 15)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="ArenaGeometry/WallSouthLeft" unique_id=1147125062]
+mesh = SubResource("mesh_15")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="ArenaGeometry/WallSouthLeft" unique_id=1808973708]
+shape = SubResource("shape_15")
+
+[node name="WallSouthBottom" type="StaticBody3D" parent="ArenaGeometry" unique_id=2095291079]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.359, 1.1585834, 15)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="ArenaGeometry/WallSouthBottom" unique_id=281701303]
+mesh = SubResource("mesh_17")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="ArenaGeometry/WallSouthBottom" unique_id=1075079238]
+shape = SubResource("shape_17")
+
+[node name="WallSouthTop" type="StaticBody3D" parent="ArenaGeometry" unique_id=1271724815]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.359, 7.406694, 15)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="ArenaGeometry/WallSouthTop" unique_id=1578866000]
+mesh = SubResource("mesh_18")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="ArenaGeometry/WallSouthTop" unique_id=1477551564]
+shape = SubResource("shape_18")
+
+[node name="StaticBody3D2" type="StaticBody3D" parent="ArenaGeometry" unique_id=1065101519]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.2859907, 3.9391556, 14.971887)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="ArenaGeometry/StaticBody3D2" unique_id=1998067931]
+mesh = SubResource("BoxMesh_s70hq")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="ArenaGeometry/StaticBody3D2" unique_id=871861370]
+shape = SubResource("BoxShape3D_f8k2k")
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=355842291]
+transform = Transform3D(0.81915206, 0.4262504, -0.38379753, 0, 0.66913056, 0.74314487, 0.57357645, -0.6087487, 0.54811966, 0, 0, 0)
+light_color = Color(1, 0.95, 0.88, 1)
+light_energy = 1.4
+shadow_enabled = true
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=2082595723]
+environment = SubResource("Environment_ggrw3")
+
+[node name="DirectionalLight3D2" type="DirectionalLight3D" parent="." unique_id=1553617028]
+transform = Transform3D(-0.81915206, -0.35312894, 0.45198444, 0, 0.7880108, 0.6156615, -0.57357645, 0.5043204, -0.64550066, 0, 0, 0)
+light_color = Color(0.78, 0.87, 1, 1)
+light_energy = 0.65
 
 [node name="Jogador" parent="." unique_id=39429403 node_paths=PackedStringArray("portal_a", "portal_b") instance=ExtResource("2_ddt75")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.18035257, 1.0004303, 2.0912304)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.18035257, 1.5004303, 2.0912304)
 portal_a = NodePath("../PortalA")
 portal_b = NodePath("../PortalB")
 
 [node name="PortalA" parent="." unique_id=213219110 node_paths=PackedStringArray("outro_portal") instance=ExtResource("3_4o6ro")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.5, 10.737645, 5.2917023)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.5, 11.237645, 5.2917023)
+visible = false
 outro_portal = NodePath("../PortalB")
-cor_da_borda = Color(0.19215687, 0.69803923, 0, 1)
+profundidade_recursao = 4
 
 [node name="PortalB" parent="." unique_id=1739151167 node_paths=PackedStringArray("outro_portal") instance=ExtResource("3_4o6ro")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.713691, 11.082322, 3.5405467)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.713691, 11.582322, 3.5405467)
+visible = false
 outro_portal = NodePath("../PortalA")
+cor_da_borda = Color(0.7882353, 0.65882355, 0.1254902, 1)
 id_portal = "B"
+profundidade_recursao = 4
 
-[node name="DirectionalLight3D2" type="DirectionalLight3D" parent="." unique_id=1930333628]
-transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, 0, 20.385105, 0)
+[node name="Bloco" parent="." unique_id=282996482 instance=ExtResource("9_bloco")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 1.3, 2)
+
+[node name="CanvasLayer" parent="." unique_id=1977858522 instance=ExtResource("11_6b40i")]

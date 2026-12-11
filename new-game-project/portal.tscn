@@ -14,7 +14,6 @@ shader_parameter/portal_texture = SubResource("ViewportTexture_6r214")
 shader_parameter/portal_ativo = false
 shader_parameter/cor_fechado = Color(0.35, 0.35, 0.35, 1)
 shader_parameter/correcao_contraste = 2.55
-shader_parameter/divisor_exposicao = 1.0
 shader_parameter/cor_borda = Color(0, 0.65, 1, 1)
 shader_parameter/largura_borda = 0.06
 
