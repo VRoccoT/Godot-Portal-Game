@@ -21,7 +21,7 @@ var superficie: StaticBody3D = null
 # a tela do nível N+1, que mostra a textura renderizada pela câmera do nível N+1.
 const MAX_NIVEIS: int = 4
 const PRIMEIRO_BIT_PORTAL: int = 10
-const ESCALA_RESOLUCAO: Array[float] = [1.0, 0.75, 0.5, 0.4]
+const ESCALA_RESOLUCAO: Array[float] = [0.75, 0.5, 0.35, 0.25]
 const MASCARA_CENARIO: int = 0x3FF # bits 0..9: cenário, jogador (bit 1), blocos...
 const LONGE: Vector3 = Vector3(1.0e9, 1.0e9, 1.0e9)
 
@@ -223,6 +223,7 @@ func _atualizar_perspectiva_portal() -> void:
 
 	var transform_anterior: Transform3D = camera_do_jogador.global_transform
 	var camera_anterior: Camera3D = camera_do_jogador
+	var cadeia_visivel: bool = camera_do_jogador.global_position.distance_to(global_position) < 3.0 or _portal_visivel_pela_camera(camera_do_jogador)
 
 	for i in niveis.size():
 		var n: Dictionary = niveis[i]
@@ -231,7 +232,8 @@ func _atualizar_perspectiva_portal() -> void:
 		var nome_global: String = prefixo + ("cam" if i == 0 else "cam%d" % (i + 1))
 
 		# Nível 1 sempre renderiza. Os seguintes só se a câmera anterior enxerga este portal.
-		var ativo: bool = (i == 0) or _portal_visivel_pela_camera(camera_anterior)
+		var ativo: bool = cadeia_visivel and (i == 0 or _portal_visivel_pela_camera(camera_anterior))
+		cadeia_visivel = ativo
 		if not ativo:
 			vp.render_target_update_mode = SubViewport.UPDATE_DISABLED
 			RenderingServer.global_shader_parameter_set(nome_global, LONGE)
