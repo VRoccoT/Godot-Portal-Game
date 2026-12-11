@@ -2,8 +2,10 @@ shader_type spatial;
 render_mode cull_back;
 
 uniform vec4 cor_albedo : source_color = vec4(1.0);
-uniform sampler2D textura_albedo : source_color, filter_linear_mipmap;
+uniform sampler2D textura_albedo : source_color, filter_linear_mipmap, repeat_enable;
 uniform bool usar_textura = false;
+uniform bool usar_projecao_mundo = false;
+uniform float escala_textura_mundo : hint_range(0.01, 2.0) = 0.20;
 uniform float roughness : hint_range(0.0, 1.0) = 0.8;
 
 // Plano de corte quando a CameraDoPortalA está renderizando (corta atrás do Portal B)
@@ -23,6 +25,7 @@ global uniform vec3 corte_b_cam3;
 global uniform vec3 corte_b_cam4;
 
 varying vec3 pos_mundo;
+varying vec3 normal_mundo;
 
 bool mesma_pos(vec3 a, vec3 b) {
 	return distance(a, b) < 0.05;
@@ -30,6 +33,7 @@ bool mesma_pos(vec3 a, vec3 b) {
 
 void vertex() {
 	pos_mundo = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	normal_mundo = normalize(MODEL_NORMAL_MATRIX * NORMAL);
 }
 
 void fragment() {
@@ -56,7 +60,16 @@ void fragment() {
 
 	vec4 base = cor_albedo;
 	if (usar_textura) {
-		base *= texture(textura_albedo, UV);
+		if (usar_projecao_mundo) {
+			vec3 peso = pow(abs(normalize(normal_mundo)), vec3(4.0));
+			peso /= max(peso.x + peso.y + peso.z, 0.0001);
+			vec3 p = pos_mundo * escala_textura_mundo;
+			base *= texture(textura_albedo, p.zy) * peso.x
+				+ texture(textura_albedo, p.xz) * peso.y
+				+ texture(textura_albedo, p.xy) * peso.z;
+		} else {
+			base *= texture(textura_albedo, UV);
+		}
 	}
 	ALBEDO = base.rgb;
 	ROUGHNESS = roughness;

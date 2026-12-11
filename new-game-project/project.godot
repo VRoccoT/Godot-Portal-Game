@@ -10,8 +10,8 @@ config_version=5
 
 [application]
 
-config/name="New Game Project"
-run/main_scene="uid://l68shjfx8bi1"
+config/name="Portal3D"
+run/main_scene="uid://cl5m5nc6tbfcg"
 config/features=PackedStringArray("4.7", "Forward Plus")
 config/icon="res://icon.svg"
 

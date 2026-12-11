@@ -8,12 +8,15 @@
 [ext_resource type="Texture2D" uid="uid://cjf4182up6hpb" path="res://Textures/T_Trim_01_BaseColor_Red.png" id="3_gli1d"]
 [ext_resource type="Shader" path="res://CenarioComCorte.gdshader" id="8_clipping"]
 [ext_resource type="PackedScene" path="res://bloco.tscn" id="9_bloco"]
+[ext_resource type="Texture2D" path="res://Ceu/AllSkyFree_Sky_ClearBlueSky_Equirect.png" id="10_allsky"]
 
 [sub_resource type="ShaderMaterial" id="clip_0"]
 shader = ExtResource("8_clipping")
-shader_parameter/cor_albedo = Color(0.22, 0.24, 0.28, 1)
+shader_parameter/cor_albedo = Color(0.68, 0.72, 0.80, 1)
 shader_parameter/roughness = 0.8
 shader_parameter/usar_textura = true
+shader_parameter/usar_projecao_mundo = true
+shader_parameter/escala_textura_mundo = 0.20
 shader_parameter/textura_albedo = ExtResource("2_gli1d")
 
 [sub_resource type="ShaderMaterial" id="clip_1"]
@@ -21,6 +24,8 @@ shader = ExtResource("8_clipping")
 shader_parameter/cor_albedo = Color(1, 1, 1, 1)
 shader_parameter/roughness = 0.8
 shader_parameter/usar_textura = true
+shader_parameter/usar_projecao_mundo = true
+shader_parameter/escala_textura_mundo = 0.20
 shader_parameter/textura_albedo = ExtResource("2_koanj")
 
 [sub_resource type="ShaderMaterial" id="clip_2"]
@@ -28,6 +33,8 @@ shader = ExtResource("8_clipping")
 shader_parameter/cor_albedo = Color(1, 1, 1, 1)
 shader_parameter/roughness = 0.8
 shader_parameter/usar_textura = true
+shader_parameter/usar_projecao_mundo = true
+shader_parameter/escala_textura_mundo = 0.20
 shader_parameter/textura_albedo = ExtResource("3_gli1d")
 
 [sub_resource type="ShaderMaterial" id="clip_3"]
@@ -35,6 +42,8 @@ shader = ExtResource("8_clipping")
 shader_parameter/cor_albedo = Color(1, 1, 1, 1)
 shader_parameter/roughness = 0.8
 shader_parameter/usar_textura = true
+shader_parameter/usar_projecao_mundo = true
+shader_parameter/escala_textura_mundo = 0.20
 shader_parameter/textura_albedo = ExtResource("2_koanj")
 
 [sub_resource type="ShaderMaterial" id="clip_4"]
@@ -42,6 +51,8 @@ shader = ExtResource("8_clipping")
 shader_parameter/cor_albedo = Color(1, 1, 1, 1)
 shader_parameter/roughness = 0.8
 shader_parameter/usar_textura = true
+shader_parameter/usar_projecao_mundo = true
+shader_parameter/escala_textura_mundo = 0.20
 shader_parameter/textura_albedo = ExtResource("2_koanj")
 
 [sub_resource type="ShaderMaterial" id="clip_5"]
@@ -49,6 +60,8 @@ shader = ExtResource("8_clipping")
 shader_parameter/cor_albedo = Color(1, 1, 1, 1)
 shader_parameter/roughness = 0.8
 shader_parameter/usar_textura = true
+shader_parameter/usar_projecao_mundo = true
+shader_parameter/escala_textura_mundo = 0.20
 shader_parameter/textura_albedo = ExtResource("2_gli1d")
 
 [sub_resource type="ShaderMaterial" id="clip_6"]
@@ -56,6 +69,8 @@ shader = ExtResource("8_clipping")
 shader_parameter/cor_albedo = Color(0.85, 0.42, 0.18, 1)
 shader_parameter/roughness = 0.8
 shader_parameter/usar_textura = true
+shader_parameter/usar_projecao_mundo = true
+shader_parameter/escala_textura_mundo = 0.20
 shader_parameter/textura_albedo = ExtResource("2_qcysa")
 
 [sub_resource type="ShaderMaterial" id="clip_7"]
@@ -197,7 +212,8 @@ size = Vector3(9, 3.183, 1)
 [sub_resource type="BoxShape3D" id="shape_18"]
 size = Vector3(9, 3.183, 1)
 
-[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_8e511"]
+[sub_resource type="PanoramaSkyMaterial" id="ProceduralSkyMaterial_8e511"]
+panorama = ExtResource("10_allsky")
 
 
 [sub_resource type="Sky" id="Sky_s70hq"]
@@ -206,8 +222,10 @@ sky_material = SubResource("ProceduralSkyMaterial_8e511")
 [sub_resource type="Environment" id="Environment_ggrw3"]
 background_mode = 2
 sky = SubResource("Sky_s70hq")
-ambient_light_source = 3
-ambient_light_energy = 1.5
+ambient_light_source = 2
+ambient_light_color = Color(0.82, 0.88, 1, 1)
+ambient_light_sky_contribution = 0.0
+ambient_light_energy = 0.85
 tonemap_mode = 3
 tonemap_exposure = 1.2
 
@@ -216,16 +234,19 @@ tonemap_exposure = 1.2
 [node name="ArenaGeometry" type="Node3D" parent="."]
 
 [node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=355842291]
-transform = Transform3D(1, 0, 0, 0, 0.0062355152, 0.99998057, 0, -0.99998057, 0.0062355152, 0, 0, 0)
-light_energy = 2.5
-light_indirect_energy = 2.0
+rotation_degrees = Vector3(-48, -35, 0)
+light_color = Color(1, 0.95, 0.88, 1)
+light_energy = 1.4
+light_indirect_energy = 1.0
 shadow_enabled = true
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=2082595723]
 environment = SubResource("Environment_ggrw3")
 
 [node name="DirectionalLight3D2" type="DirectionalLight3D" parent="." unique_id=1553617028]
-transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, 0, 20.385105, 0)
+rotation_degrees = Vector3(-38, 145, 0)
+light_color = Color(0.78, 0.87, 1, 1)
+light_energy = 0.65
 
 [node name="Floor" type="StaticBody3D" parent="ArenaGeometry"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)

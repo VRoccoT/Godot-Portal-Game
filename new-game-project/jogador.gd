@@ -525,6 +525,8 @@ func _finalizar_travessia(posicao_anterior: Vector3) -> bool:
 
 	# O centro do jogador atravessou o plano.
 	if a.z >= 0.0 and b.z <= 0.0 and a.z > b.z:
+		# Altura real ao fim do passo, antes de recuar ao plano de entrada.
+		var altura_entrada_real: float = global_position.y
 		var t: float = a.z / (a.z - b.z)
 
 		global_position = posicao_anterior.lerp(
@@ -538,7 +540,8 @@ func _finalizar_travessia(posicao_anterior: Vector3) -> bool:
 
 		portal._teletransportar_jogador(
 			self,
-			velocidade_entrada
+			velocidade_entrada,
+			altura_entrada_real
 		)
 
 		return true
@@ -601,6 +604,89 @@ func _liberar_excecoes_do_bloco(bloco: RigidBody3D) -> void:
 			p.liberar_excecao_bloco(bloco)
 
 
+# Esfera envolvente do cubo de lado 0.8: sqrt(3) * 0.4.
+# A verificacao geometrica independe da excecao de colisao jogador/bloco.
+func _folga_bloco_jogador(posicao: Vector3) -> bool:
+	var eixo: Vector3 = Vector3.UP * SEMI_SEGMENTO_CAPSULA
+	var ponto: Vector3 = Geometry3D.get_closest_point_to_segment(
+		posicao, global_position - eixo, global_position + eixo
+	)
+	return posicao.distance_to(ponto) >= RAIO_CAPSULA + 0.693 + 0.025
+
+
+# Verifica o volume do cubo contra as demais superficies antes de uma
+# relocacao de emergencia. O jogador e verificado separadamente.
+func _posicao_bloco_desimpedida(posicao: Vector3) -> bool:
+	if not _folga_bloco_jogador(posicao):
+		return false
+	var forma := objeto_segurado.get_node_or_null("CollisionShape3D") as CollisionShape3D
+	if not forma or not forma.shape:
+		return false
+	var query := PhysicsShapeQueryParameters3D.new()
+	query.shape = forma.shape
+	query.transform = Transform3D(objeto_segurado.global_basis, posicao) * forma.transform
+	query.exclude = [get_rid(), objeto_segurado.get_rid()]
+	query.collision_mask = objeto_segurado.collision_mask
+	query.margin = 0.02
+	return get_world_3d().direct_space_state.intersect_shape(query, 1).is_empty()
+
+
+# Nao transporta o bloco para um destino que coincida com o jogador.
+# Normalmente basta manter o bloco no lado atual ate que haja espaco.
+# Se o jogador ja tiver se deslocado sobre o bloco, procura um ponto livre
+# proximo, visivel a partir da capsula, e solta o bloco nesse ponto.
+func _bloquear_alvo_bloco(manter_segurado: bool = false) -> void:
+	if not is_instance_valid(objeto_segurado):
+		return
+	var bloco: RigidBody3D = objeto_segurado
+	bloco.linear_velocity = Vector3.ZERO
+	bloco.angular_velocity = Vector3.ZERO
+	if _folga_bloco_jogador(bloco.global_position):
+		return
+	var space_state := get_world_3d().direct_space_state
+	var melhor: Vector3 = Vector3.ZERO
+	var menor_distancia: float = INF
+	var melhor_retencao: Vector3 = Vector3.ZERO
+	var menor_erro_retencao: float = INF
+	var frente: Vector3 = -global_transform.basis.z.normalized()
+	var alvo_nominal: Vector3 = PontoSegurar.global_position
+	for altura in [0.15, 0.55, 1.05]:
+		for i in range(8):
+			var direcao: Vector3 = Vector3.FORWARD.rotated(Vector3.UP, TAU * float(i) / 8.0)
+			var candidato: Vector3 = global_position + Vector3.UP * float(altura) + direcao * 1.30
+			if not _posicao_bloco_desimpedida(candidato):
+				continue
+			var raio := PhysicsRayQueryParameters3D.create(global_position + Vector3.UP * float(altura), candidato)
+			raio.exclude = [get_rid(), bloco.get_rid()]
+			raio.collision_mask = bloco.collision_mask
+			if not space_state.intersect_ray(raio).is_empty():
+				continue
+			var distancia: float = candidato.distance_squared_to(bloco.global_position)
+			if distancia < menor_distancia:
+				menor_distancia = distancia
+				melhor = candidato
+			# So mantem o bloco na mao em um ponto local, a frente ou ao lado.
+			# Nao usa essa alternativa para contornar um portal bloqueado.
+			if manter_segurado and direcao.dot(frente) >= -0.05:
+				var caminho := PhysicsRayQueryParameters3D.create(bloco.global_position, candidato)
+				caminho.exclude = [get_rid(), bloco.get_rid()]
+				caminho.collision_mask = bloco.collision_mask
+				if not space_state.intersect_ray(caminho).is_empty():
+					continue
+				var erro_retencao: float = candidato.distance_squared_to(alvo_nominal)
+				if erro_retencao < menor_erro_retencao:
+					menor_erro_retencao = erro_retencao
+					melhor_retencao = candidato
+	if menor_erro_retencao < INF:
+		_mover_bloco_segurado(melhor_retencao, null, Vector3.ZERO)
+		return
+	if menor_distancia < INF:
+		_mover_bloco_segurado(melhor, null, Vector3.ZERO)
+		_soltar_objeto()
+	# Se nao existe posicao livre, conserva a excecao para nao provocar
+	# uma expulsao violenta. Reavalia no proximo passo de fisica.
+
+
 func _mover_bloco_segurado(destino: Vector3, lado: Node3D, velocidade: Vector3) -> void:
 	if not is_instance_valid(objeto_segurado):
 		return
@@ -634,6 +720,14 @@ func _atualizar_objeto_segurado(_delta: float) -> void:
 	var resultado: Dictionary = _calcular_destino_segurar_atraves_de_portais()
 	var destino: Vector3 = resultado["destino"]
 	var portal_entrada: Node3D = resultado["portal_entrada"]
+	# A retencao alternativa so se aplica a manipulacao no mesmo lado.
+	# Mantem a protecao original ao passar pelos portais.
+	var manter_local: bool = (not is_instance_valid(portal_entrada)
+		and not is_instance_valid(portal_onde_bloco_esta)
+		and not is_instance_valid(portal_em_travessia))
+	if not _folga_bloco_jogador(destino):
+		_bloquear_alvo_bloco(manter_local)
+		return
 	var em_transicao: bool = objeto_segurado.get_meta("recem_teletransportado_portal", false)
 
 	if not em_transicao:
@@ -655,7 +749,24 @@ func _atualizar_objeto_segurado(_delta: float) -> void:
 		_soltar_objeto()
 		return
 
-	objeto_segurado.linear_velocity = diferenca * 18.0
+	var v_alvo: Vector3 = diferenca * 18.0
+	var atual_pos: Vector3 = objeto_segurado.global_position
+	var passo: Vector3 = v_alvo * _delta
+	if passo.length_squared() > diferenca.length_squared():
+		passo = diferenca
+		v_alvo = passo / maxf(_delta, 0.0001)
+	if not _folga_bloco_jogador(atual_pos):
+		_bloquear_alvo_bloco(manter_local)
+		return
+	if passo.length_squared() > 0.000001:
+		var eixo: Vector3 = Vector3.UP * SEMI_SEGMENTO_CAPSULA
+		var pontos: PackedVector3Array = Geometry3D.get_closest_points_between_segments(
+			atual_pos, atual_pos + passo, global_position - eixo, global_position + eixo
+		)
+		if pontos[0].distance_to(pontos[1]) < RAIO_CAPSULA + 0.693 + 0.025:
+			_bloquear_alvo_bloco(manter_local)
+			return
+	objeto_segurado.linear_velocity = v_alvo
 	var rot_alvo := Basis.looking_at(-camera.global_transform.basis.z, Vector3.UP)
 	if is_instance_valid(portal_entrada):
 		var t: Transform3D = portal_entrada._mapear_para_saida(Transform3D(rot_alvo, Vector3.ZERO))
@@ -681,9 +792,12 @@ func reposicionar_bloco_apos_travessia(portal_entrada: Node3D) -> void:
 	var destino: Vector3 = resultado["destino"]
 	var proximo_portal: Node3D = resultado["portal_entrada"]
 	var lado: Node3D = proximo_portal.outro_portal if is_instance_valid(proximo_portal) else null
+	if not _folga_bloco_jogador(destino):
+		_bloquear_alvo_bloco()
+		return
 
 	# Se o bloco ja atravessou enquanto estava segurado, nao teletransporta de novo.
-	if portal_onde_bloco_esta == portal_entrada.outro_portal and lado == null:
+	if portal_onde_bloco_esta == portal_entrada.outro_portal and lado == null and _folga_bloco_jogador(objeto_segurado.global_position):
 		portal_onde_bloco_esta = null
 		objeto_segurado.linear_velocity = Vector3.ZERO
 		objeto_segurado.angular_velocity = Vector3.ZERO

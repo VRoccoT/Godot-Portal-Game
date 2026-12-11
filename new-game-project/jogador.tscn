@@ -1,10 +1,10 @@
 [gd_scene format=3 uid="uid://dw010c62ceub8"]
 
 [ext_resource type="Script" uid="uid://bmwmmlm7sgb3f" path="res://jogador.gd" id="1_yuxfx"]
+[ext_resource type="PackedScene" path="res://Personagem/Spacesuit.gltf" id="2_modelo"]
+[ext_resource type="Script" path="res://Personagem/personagem_visual.gd" id="3_visual"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_ggrw3"]
-
-[sub_resource type="CapsuleMesh" id="CapsuleMesh_qc3e3"]
 
 [node name="Jogador" type="CharacterBody3D" unique_id=39429403]
 script = ExtResource("1_yuxfx")
@@ -12,9 +12,12 @@ script = ExtResource("1_yuxfx")
 [node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=402133478]
 shape = SubResource("CapsuleShape3D_ggrw3")
 
-[node name="MeshInstance3D" type="MeshInstance3D" parent="." unique_id=487517060]
-layers = 2
-mesh = SubResource("CapsuleMesh_qc3e3")
+[node name="PersonagemVisual" type="Node3D" parent="."]
+position = Vector3(0, -1, 0)
+rotation = Vector3(0, 3.14159265, 0)
+script = ExtResource("3_visual")
+
+[node name="Spacesuit" parent="PersonagemVisual" instance=ExtResource("2_modelo")]
 
 [node name="CameraPivot" type="Node3D" parent="." unique_id=917754040]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 0)

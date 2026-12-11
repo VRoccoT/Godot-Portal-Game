@@ -28,7 +28,6 @@ const LONGE: Vector3 = Vector3(1.0e9, 1.0e9, 1.0e9)
 var cadeia: int = 0 # 0 = portal A, 1 = portal B
 var niveis: Array[Dictionary] = [] # { viewport, camera, malha, material }
 var mascara_minhas_camadas: int = 0
-var corrige_tonemap: float = 1.0
 
 var corpos_na_area: Dictionary = {}
 
@@ -48,9 +47,6 @@ func _ready() -> void:
 		mat_base = tela_portal.material_overlay
 	else:
 		mat_base = tela_portal.get_active_material(0) as ShaderMaterial
-
-	if minha_camera.environment:
-		corrige_tonemap = maxf(0.01, minha_camera.environment.tonemap_exposure)
 
 	# Nível 1: nós que já existem na cena (TelaPortal / SubViewport / CameraDoPortal)
 	for k in range(1, profundidade_recursao + 1):
@@ -96,11 +92,9 @@ func _ready() -> void:
 			var mat: ShaderMaterial = mat_base.duplicate() as ShaderMaterial
 			mat.set_shader_parameter("cor_borda", cor_da_borda)
 			mat.set_shader_parameter("portal_texture", (n["viewport"] as SubViewport).get_texture())
-			if nivel >= 2:
-				# Estas telas são desenhadas dentro de outro SubViewport (tonemap linear):
-				# aqui a conversão sRGB -> linear é a exata, compensando a exposição.
-				mat.set_shader_parameter("correcao_contraste", 2.4)
-				mat.set_shader_parameter("divisor_exposicao", corrige_tonemap)
+			# Todos os níveis usam a mesma conversão sRGB -> linear.
+			mat.set_shader_parameter("correcao_contraste", 2.4)
+			mat.set_shader_parameter("divisor_exposicao", 1.0)
 			malha.material_override = mat
 			n["material"] = mat
 	material_portal = niveis[0]["material"]
@@ -146,11 +140,35 @@ func marcar_bloco_teletransportado(bloco: RigidBody3D, duracao: float) -> void:
 	)
 
 
+# Usa a iluminacao efetiva da cena sem repetir o tone mapping da camera principal.
+func _configurar_ambiente_portais() -> void:
+	var ambiente_base: Environment = camera_do_jogador.environment
+	if ambiente_base == null:
+		ambiente_base = camera_do_jogador.get_world_3d().environment
+	if ambiente_base == null:
+		ambiente_base = camera_do_jogador.get_world_3d().fallback_environment
+	if ambiente_base == null:
+		ambiente_base = minha_camera.environment
+	if ambiente_base == null:
+		return
+
+	# Duplica o recurso: o ambiente da camera principal permanece intacto.
+	var ambiente_virtual: Environment = ambiente_base.duplicate() as Environment
+	ambiente_virtual.tonemap_mode = Environment.TONE_MAPPER_LINEAR
+	ambiente_virtual.tonemap_exposure = 1.0
+	# O viewport final aplica o tone mapping e os ajustes de cor.
+	ambiente_virtual.adjustment_enabled = false
+	for n in niveis:
+		var cam: Camera3D = n["camera"]
+		cam.environment = ambiente_virtual
+
+
 func _process(_delta: float) -> void:
-	if not camera_do_jogador:
+	if not is_instance_valid(camera_do_jogador):
 		camera_do_jogador = get_viewport().get_camera_3d()
 		if not camera_do_jogador:
 			return
+		_configurar_ambiente_portais()
 
 	# A câmera do jogador vê o cenário + só a tela de nível 1 deste portal
 	# (as telas dos níveis internos pertencem às câmeras dos SubViewports).
@@ -286,7 +304,26 @@ func _on_area_travessia_body_exited(body: Node3D) -> void:
 		liberar_excecao_bloco(body)
 
 
+# Compensa apenas a elevacao artificial do centro do corpo em pares de piso.
+# A diferenca REAL de altura entre os dois portais nao e descontada.
+# Conserva as componentes tangenciais e a direcao vertical de saida.
+func _compensar_elevacao_piso(v: Vector3, altura_entrada: float, altura_saida: float, gravidade: float) -> Vector3:
+	if global_transform.basis.z.normalized().y < 0.99:
+		return v
+	if outro_portal.global_transform.basis.z.normalized().y < 0.99:
+		return v
+	var entrada_relativa: float = altura_entrada - global_position.y
+	var saida_relativa: float = altura_saida - outro_portal.global_position.y
+	var elevacao: float = maxf(0.0, saida_relativa - entrada_relativa)
+	# Energia por unidade de massa: v_y^2/2 + g*h.
+	# Se nao houver energia suficiente para a folga, sai sem impulso vertical.
+	v.y = signf(v.y) * sqrt(maxf(0.0, v.y * v.y - 2.0 * gravidade * elevacao))
+	return v
+
+
 func _teletransportar_rigidbody(bloco: RigidBody3D) -> void:
+	var altura_entrada: float = bloco.global_position.y
+	var gravidade: float = maxf(0.0, float(ProjectSettings.get_setting("physics/3d/default_gravity", 9.8)) * bloco.gravity_scale)
 	marcar_bloco_teletransportado(bloco, 0.15)
 	liberar_excecao_bloco(bloco)
 	outro_portal.liberar_excecao_bloco(bloco)
@@ -303,14 +340,16 @@ func _teletransportar_rigidbody(bloco: RigidBody3D) -> void:
 
 	var vel_local: Vector3 = global_transform.basis.inverse() * bloco.linear_velocity
 	vel_local = vel_local.rotated(Vector3.UP, PI)
-	bloco.linear_velocity = outro_portal.global_transform.basis * vel_local
+	var v_saida: Vector3 = outro_portal.global_transform.basis * vel_local
+	bloco.linear_velocity = _compensar_elevacao_piso(v_saida, altura_entrada, bloco.global_position.y, gravidade)
 
 	var ang_local: Vector3 = global_transform.basis.inverse() * bloco.angular_velocity
 	ang_local = ang_local.rotated(Vector3.UP, PI)
 	bloco.angular_velocity = outro_portal.global_transform.basis * ang_local
 
 
-func _teletransportar_jogador(jogador: CharacterBody3D, velocidade_entrada: Vector3) -> void:
+func _teletransportar_jogador(jogador: CharacterBody3D, velocidade_entrada: Vector3, altura_entrada_real: float) -> void:
+	var gravidade: float = maxf(0.0, -jogador.get_gravity().y)
 	var transformacao_portal: Transform3D = (
 		outro_portal.global_transform
 		* Transform3D(Basis(Vector3.UP, PI), Vector3.ZERO)
@@ -356,7 +395,8 @@ func _teletransportar_jogador(jogador: CharacterBody3D, velocidade_entrada: Vect
 
 	var velocidade_local: Vector3 = global_transform.basis.inverse() * velocidade_entrada
 	velocidade_local = velocidade_local.rotated(Vector3.UP, PI)
-	jogador.velocity = outro_portal.global_transform.basis * velocidade_local
+	var v_saida: Vector3 = outro_portal.global_transform.basis * velocidade_local
+	jogador.velocity = _compensar_elevacao_piso(v_saida, altura_entrada_real, jogador.global_position.y, gravidade)
 
 	# Notifica o controlador do jogador para preservar o impulso de saída.
 	if jogador.has_method("notificar_travessia_portal"):
