@@ -1,8 +1,8 @@
-# Portal3D — Base inicial e navegação em primeira pessoa
+# Portal3D - Base inicial e navegação em primeira pessoa
 
-Projeto acadêmico da disciplina PSI3572 — Computação Visual, Escola Politécnica da USP, 2026.
+Projeto acadêmico da disciplina PSI3572 - Computação Visual, Escola Politécnica da USP, 2026.
 
-**Branch:** `main` · **Referência técnica:** [0a9acf4](https://github.com/VRoccoT/Godot-Portal-Game/tree/0a9acf4798c6f8adddca5c5619623b8ef7db2168).
+**Branch:** `main` - **Referência técnica:** [0a9acf4](https://github.com/VRoccoT/Godot-Portal-Game/tree/0a9acf4798c6f8adddca5c5619623b8ef7db2168).
 
 **Frente / autoria registrada no Git:** Vinicius Rocco Testa (`VRoccoT`).
 
