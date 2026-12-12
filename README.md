@@ -1,8 +1,8 @@
-# Portal3D — Primeira consolidação das frentes
+# Portal3D - Primeira consolidação das frentes
 
-Projeto acadêmico da disciplina PSI3572 — Computação Visual, Escola Politécnica da USP, 2026.
+Projeto acadêmico da disciplina PSI3572 - Computação Visual, Escola Politécnica da USP, 2026.
 
-**Branch:** `Juncao` · **Referência técnica:** [ed149c9](https://github.com/VRoccoT/Godot-Portal-Game/tree/ed149c94d851ba1293b912fa72fe6872a82c087a).
+**Branch:** `Juncao` - **Referência técnica:** [ed149c9](https://github.com/VRoccoT/Godot-Portal-Game/tree/ed149c94d851ba1293b912fa72fe6872a82c087a).
 
 **Frente / autoria registrada no Git:** Vinicius Rocco Testa (`VRoccoT`), com código e recursos das frentes.
 
