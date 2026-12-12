@@ -1,8 +1,8 @@
-# Portal3D — Ambiente e recursos gráficos
+# Portal3D - Ambiente e recursos gráficos
 
-Projeto acadêmico da disciplina PSI3572 — Computação Visual, Escola Politécnica da USP, 2026.
+Projeto acadêmico da disciplina PSI3572 - Computação Visual, Escola Politécnica da USP, 2026.
 
-**Branch:** `cenas` · **Referência técnica:** [0a8c4e8](https://github.com/VRoccoT/Godot-Portal-Game/tree/0a8c4e8bed4070d2b42beb3626abb0a3f340c1ee).
+**Branch:** `cenas` - **Referência técnica:** [0a8c4e8](https://github.com/VRoccoT/Godot-Portal-Game/tree/0a8c4e8bed4070d2b42beb3626abb0a3f340c1ee).
 
 **Frente / autoria registrada no Git:** Enzo Gevartosky (`EnzoGevartosky`).
 
