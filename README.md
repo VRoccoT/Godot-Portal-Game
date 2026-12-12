@@ -1,8 +1,8 @@
-# Portal3D — Versão de apresentação acadêmica
+# Portal3D - Versão de apresentação acadêmica
 
-Projeto acadêmico da disciplina PSI3572 — Computação Visual, Escola Politécnica da USP, 2026.
+Projeto acadêmico da disciplina PSI3572 - Computação Visual, Escola Politécnica da USP, 2026.
 
-**Branch:** `Final` · **Referência técnica:** [cb692e3](https://github.com/VRoccoT/Godot-Portal-Game/tree/cb692e39443c34036b5e4616d9e6e832812c3276).
+**Branch:** `Final` - **Referência técnica:** [cb692e3](https://github.com/VRoccoT/Godot-Portal-Game/tree/cb692e39443c34036b5e4616d9e6e832812c3276).
 
 **Frente / autoria registrada no Git:** Equipe Portal3D; commit de consolidação registrado por Vinicius Rocco Testa (`VRoccoT`).
 
