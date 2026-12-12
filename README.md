@@ -61,9 +61,13 @@ A renderização recursiva possui profundidade configurável de 1 a 4 níveis po
 
 ## Validação e limitações
 
-A versão consolidada reúne as contribuições das branches `integration/portal3d` e `Final`. Foram realizados testes funcionais de movimentação, menu, posicionamento, travessia, transporte do cubo, recursão e clipping, incluindo a correção de artefatos ao lado de portais adjacentes. A validação em uma cópia limpa ainda está pendente.
+A versão consolidada reúne as contribuições das branches `integration/portal3d` e `Final`. Foram realizados testes funcionais de movimentação, menu, posicionamento, travessia, transporte do cubo, recursão e clipping, incluindo a correção de artefatos ao lado de portais adjacentes. Os seis testes gerais em clone limpo foram aprovados antes da correção final do clipping do cubo; após essa correção, quatro testes direcionados também foram aprovados. Não foi repetida a bateria completa em clone limpo após a última alteração.
 
 O desempenho depende do hardware, da resolução e da profundidade de recursão. O posicionamento é restrito às superfícies compatíveis com a abertura e as verificações geométricas; a janela não aceita portais. A travessia inclui correções de posição e energia e não representa uma simulação física perfeitamente conservativa. Diferenças de altura entre portais podem produzir pequenos deslocamentos verticais. Portais com centros ou orientações diferentes podem produzir deslocamentos ou rotações acumulados em travessias repetidas. Não há alinhamento automático entre portais opostos nem centralização artificial do jogador; ciclos infinitos estáveis dependem da configuração geométrica e da trajetória. A manipulação de objetos em espaços estreitos pode exigir que o objeto seja solto.
+
+## Trabalhos futuros
+
+Consulte [MELHORIAS_FUTURAS.md](MELHORIAS_FUTURAS.md) para o registro de limitações, decisões de engenharia, propostas, prioridades e critérios de validação. As propostas não integram a versão atual nem constituem requisitos da entrega acadêmica.
 
 ## Créditos
 
