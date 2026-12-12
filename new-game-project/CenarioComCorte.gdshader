@@ -3,6 +3,7 @@ render_mode cull_back;
 
 uniform vec4 cor_albedo : source_color = vec4(1.0);
 uniform sampler2D textura_albedo : source_color, filter_linear_mipmap, repeat_enable;
+uniform float folga_corte = 0.02;
 uniform bool usar_textura = false;
 uniform bool usar_projecao_mundo = false;
 uniform float escala_textura_mundo : hint_range(0.01, 2.0) = 0.20;
@@ -37,7 +38,7 @@ void fragment() {
 	// Todas elas olham para fora do Portal B, então cortam tudo que está atrás do plano do Portal B.
 	if (length(corte_a_normal) > 0.1 && (CAMERA_VISIBLE_LAYERS & 262144u) != 0u) {
 		float dist_a = dot(pos_mundo - corte_a_pos, normalize(corte_a_normal));
-		if (dist_a < -0.02) {
+		if (dist_a < -folga_corte) {
 			discard;
 		}
 	}
@@ -45,7 +46,7 @@ void fragment() {
 	// Idem para a cadeia do Portal B (corta atrás do Portal A)
 	if (length(corte_b_normal) > 0.1 && (CAMERA_VISIBLE_LAYERS & 524288u) != 0u) {
 		float dist_b = dot(pos_mundo - corte_b_pos, normalize(corte_b_normal));
-		if (dist_b < -0.02) {
+		if (dist_b < -folga_corte) {
 			discard;
 		}
 	}

@@ -7,6 +7,7 @@
 shader = ExtResource("1_clip")
 shader_parameter/cor_albedo = Color(1, 1, 1, 1)
 shader_parameter/roughness = 0.65
+shader_parameter/folga_corte = 0.06
 shader_parameter/usar_textura = true
 shader_parameter/usar_projecao_mundo = false
 shader_parameter/textura_albedo = ExtResource("2_cubo")
