@@ -1,8 +1,8 @@
-# Portal3D — Visualização e interação inicial com objetos
+# Portal3D - Visualização e interação inicial com objetos
 
-Projeto acadêmico da disciplina PSI3572 — Computação Visual, Escola Politécnica da USP, 2026.
+Projeto acadêmico da disciplina PSI3572 - Computação Visual, Escola Politécnica da USP, 2026.
 
-**Branch:** `visualisação-correta` · **Referência técnica:** [65e73cd](https://github.com/VRoccoT/Godot-Portal-Game/tree/65e73cd66983f73d98ebb528bd8dc2f5fe34a004).
+**Branch:** `visualisação-correta` - **Referência técnica:** [65e73cd](https://github.com/VRoccoT/Godot-Portal-Game/tree/65e73cd66983f73d98ebb528bd8dc2f5fe34a004).
 
 **Frente / autoria registrada no Git:** Vinicius Rocco Testa (`VRoccoT`).
 
