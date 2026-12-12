@@ -1,8 +1,8 @@
-# Portal3D — Travessia e preservação de impulso
+# Portal3D - Travessia e preservação de impulso
 
-Projeto acadêmico da disciplina PSI3572 — Computação Visual, Escola Politécnica da USP, 2026.
+Projeto acadêmico da disciplina PSI3572 - Computação Visual, Escola Politécnica da USP, 2026.
 
-**Branch:** `feature/teleportation` · **Referência técnica:** [58d231b](https://github.com/VRoccoT/Godot-Portal-Game/tree/58d231b832fb070808fc9f149058901bdf6dbef1).
+**Branch:** `feature/teleportation` - **Referência técnica:** [58d231b](https://github.com/VRoccoT/Godot-Portal-Game/tree/58d231b832fb070808fc9f149058901bdf6dbef1).
 
 **Frente / autoria registrada no Git:** Cauê Junji Tamagusku (`CaJunTama`).
 
@@ -22,7 +22,7 @@ Em `jogador.gd`, `preservar_inercia_portal` mantém a componente horizontal de s
 
 ## Validação sugerida
 
-Comparar a entrada frontal e lateral; testar parede–parede e chão–parede; observar velocidade e orientação antes/depois da passagem. A janela de inércia e a recuperação de velocidade são mecanismos intermediários, não uma demonstração de conservação exata.
+Comparar a entrada frontal e lateral; testar parede-parede e chão-parede; observar velocidade e orientação antes/depois da passagem. A janela de inércia e a recuperação de velocidade são mecanismos intermediários, não uma demonstração de conservação exata.
 
 ## Limitações e destino das contribuições
 
