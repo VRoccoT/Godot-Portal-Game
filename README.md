@@ -76,3 +76,7 @@ Consulte [`new-game-project/CREDITOS_RECURSOS.md`](new-game-project/CREDITOS_REC
 ## Histórico
 
 A apresentação acadêmica utilizou a branch `Final`, commit `cb692e39443c34036b5e4616d9e6e832812c3276`. A versão consolidada posterior parte de `integration/portal3d`, commit `8f0109e1b9d8a5a31ea54cfe6d17e9abb9431b70`, e incorpora seletivamente as contribuições da versão apresentada.
+
+## Registro tecnico
+
+Consulte [REGISTRO_TECNICO.md](REGISTRO_TECNICO.md) para o historico de desenvolvimento, problemas, solucoes, resultados, limitacoes e decisoes de engenharia.
