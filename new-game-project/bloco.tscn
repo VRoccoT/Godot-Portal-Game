@@ -1,12 +1,15 @@
 [gd_scene format=3 uid="uid://bdp1wso4lgekc"]
 
 [ext_resource type="Shader" path="res://CenarioComCorte.gdshader" id="1_clip"]
+[ext_resource type="Texture2D" path="res://Textures/cubomagico.jpeg" id="2_cubo"]
 
 [sub_resource type="ShaderMaterial" id="StandardMaterial3D_yuxfx"]
 shader = ExtResource("1_clip")
-shader_parameter/cor_albedo = Color(0.74, 0.78, 0.83, 1)
+shader_parameter/cor_albedo = Color(1, 1, 1, 1)
 shader_parameter/roughness = 0.65
-shader_parameter/usar_textura = false
+shader_parameter/usar_textura = true
+shader_parameter/usar_projecao_mundo = false
+shader_parameter/textura_albedo = ExtResource("2_cubo")
 
 [sub_resource type="BoxMesh" id="BoxMesh_ggrw3"]
 material = SubResource("StandardMaterial3D_yuxfx")

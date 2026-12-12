@@ -22,6 +22,7 @@ var superficie: StaticBody3D = null
 const MAX_NIVEIS: int = 4
 const PRIMEIRO_BIT_PORTAL: int = 10
 const ESCALA_RESOLUCAO: Array[float] = [0.75, 0.5, 0.35, 0.25]
+const MASCARA_IDENTIFICACAO: int = 3 << 18
 const MASCARA_CENARIO: int = 0x3FF # bits 0..9: cenário, jogador (bit 1), blocos...
 const LONGE: Vector3 = Vector3(1.0e9, 1.0e9, 1.0e9)
 
@@ -172,7 +173,7 @@ func _process(_delta: float) -> void:
 
 	# A câmera do jogador vê o cenário + só a tela de nível 1 deste portal
 	# (as telas dos níveis internos pertencem às câmeras dos SubViewports).
-	camera_do_jogador.cull_mask = (camera_do_jogador.cull_mask & ~mascara_minhas_camadas) | _bit_camada(1)
+	camera_do_jogador.cull_mask = (camera_do_jogador.cull_mask & ~(mascara_minhas_camadas | MASCARA_IDENTIFICACAO)) | _bit_camada(1)
 
 	var par_completo: bool = visible and outro_portal != null and outro_portal.visible
 
@@ -182,6 +183,11 @@ func _process(_delta: float) -> void:
 			mat.set_shader_parameter("portal_ativo", par_completo)
 
 	if not par_completo:
+		var prefixo: String = "corte_a_" if cadeia == 0 else "corte_b_"
+		RenderingServer.global_shader_parameter_set(prefixo + "normal", Vector3.ZERO)
+		for k in range(1, MAX_NIVEIS + 1):
+			var nome: String = prefixo + ("cam" if k == 1 else "cam%d" % k)
+			RenderingServer.global_shader_parameter_set(nome, LONGE)
 		for n in niveis:
 			(n["viewport"] as SubViewport).render_target_update_mode = SubViewport.UPDATE_DISABLED
 		return
@@ -245,7 +251,7 @@ func _atualizar_perspectiva_portal() -> void:
 		cam.fov = camera_do_jogador.fov
 		cam.far = camera_do_jogador.far
 		# Esta câmera enxerga o cenário + SOMENTE a tela do próximo nível
-		var mascara: int = MASCARA_CENARIO
+		var mascara: int = MASCARA_CENARIO | (1 << (18 + cadeia))
 		if i + 1 < niveis.size():
 			mascara |= _bit_camada(i + 2)
 		cam.cull_mask = mascara

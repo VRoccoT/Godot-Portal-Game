@@ -3,6 +3,7 @@ extends CharacterBody3D
 const SPEED = 5.0
 const JUMP_VELOCITY = 4.5
 const MOUSE_SENSITIVITY = 0.003
+const SENSIBILIDADE_CONTROLE = 2.6
 const ACELERACAO_CHAO = 30.0
 const DESACELERACAO_CHAO = 24.0
 const ACELERACAO_AR = 8.0
@@ -11,10 +12,12 @@ const METADE_ALTURA_PORTAL = 1.75
 const RAIO_CAPSULA = 0.5
 const SEMI_SEGMENTO_CAPSULA = 0.5
 const MARGEM_TRAVESSIA = 0.02
+const TOLERANCIA_PE_PORTAL = 0.06
 
 var portal_em_travessia: Node3D = null
 var superficie_excecao: StaticBody3D = null
 var acabou_de_atravessar_portal: bool = false
+var pulo_bloqueado: bool = true
 var objeto_segurado: RigidBody3D = null
 var portal_onde_bloco_esta: Node3D = null # Guarda o portal de saída caso o bloco tenha sido empurrado para o outro lado
 
@@ -32,7 +35,6 @@ func _ready() -> void:
 	platform_floor_layers = 0
 	platform_wall_layers = 0
 	platform_on_leave = CharacterBody3D.PLATFORM_ON_LEAVE_DO_NOTHING
-	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	_desativar_portais()
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -42,13 +44,6 @@ func _unhandled_input(event: InputEvent) -> void:
 		camera_pivot.rotate_x(-event.relative.y * MOUSE_SENSITIVITY)
 		camera_pivot.rotation.x = clamp(camera_pivot.rotation.x, deg_to_rad(-89), deg_to_rad(89))
 	
-	# Pausar/Liberar Mouse com ESC
-	if event.is_action_pressed("ui_cancel"):
-		if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
-			Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-		else:
-			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
-
 	# Tecla R: Desativa e esconde ambos os portais
 	if event.is_action_pressed("limpar_portais"):
 		_desativar_portais()
@@ -60,11 +55,11 @@ func _unhandled_input(event: InputEvent) -> void:
 		else:
 			_tentar_pegar_objeto()
 
-	# Disparo da Portal Gun (Botão Esquerdo = Portal A | Botão Direito = Portal B)
-	if event is InputEventMouseButton and event.pressed and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
-		if event.button_index == MOUSE_BUTTON_LEFT:
+	# Disparo por mouse ou gamepad, conforme o Input Map.
+	if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+		if event.is_action_pressed("atirar_portal_a"):
 			_atirar_portal(portal_a)
-		elif event.button_index == MOUSE_BUTTON_RIGHT:
+		elif event.is_action_pressed("atirar_portal_b"):
 			_atirar_portal(portal_b)
 
 func _tentar_pegar_objeto() -> void:
@@ -175,7 +170,15 @@ func _atirar_portal(portal_alvo: Node3D) -> void:
 		ponto_impacto + normal * 0.05
 	)
 
+	candidato = _ajustar_portal_na_superficie(forma, candidato)
+	if absf(normal.y) < 0.5 and candidato.origin.y < 2.20:
+		return
 	if not _portal_cabe_na_superficie(forma, candidato):
+		return
+	candidato = _desencostar_de_obstrucoes(forma, candidato, superficie)
+	if not _portal_cabe_na_superficie(forma, candidato):
+		return
+	if not _portal_sem_obstrucao(candidato, superficie):
 		return
 
 	var outro: Node3D = portal_b if portal_alvo == portal_a else portal_a
@@ -196,6 +199,10 @@ func _atirar_portal(portal_alvo: Node3D) -> void:
 func notificar_travessia_portal() -> void:
 	acabou_de_atravessar_portal = true
 
+func bloquear_pulo_ate_soltar() -> void:
+	pulo_bloqueado = true
+
+
 func _physics_process(delta: float) -> void:
 	# A fisica e os raycasts usam a posicao nominal, nao o ajuste visual.
 	camera.position = posicao_camera_nominal
@@ -206,8 +213,11 @@ func _physics_process(delta: float) -> void:
 	if not no_chao:
 		velocity += get_gravity() * delta
 
-	# Salto
-	if Input.is_action_just_pressed("ui_accept") and no_chao:
+	# Salto independente da confirmacao do menu.
+	if pulo_bloqueado:
+		if not Input.is_action_pressed("pular"):
+			pulo_bloqueado = false
+	elif Input.is_action_just_pressed("pular") and no_chao:
 		velocity.y = JUMP_VELOCITY
 		no_chao = false
 
@@ -262,6 +272,72 @@ func _physics_process(delta: float) -> void:
 	if not _finalizar_travessia(posicao_anterior):
 		_atualizar_objeto_segurado(delta)
 
+# Encaixe automatico adaptado da branch Final. Margem de suporte de 2 cm.
+func _ajustar_portal_na_superficie(forma: CollisionShape3D, candidato: Transform3D) -> Transform3D:
+	var caixa := forma.shape as BoxShape3D
+	var metade: Vector3 = caixa.size * 0.5
+	var local: Vector3 = forma.to_local(candidato.origin)
+	var inv: Basis = forma.global_transform.basis.inverse()
+	var eixo_x: Vector3 = inv * candidato.basis.x
+	var eixo_y: Vector3 = inv * candidato.basis.y
+	var normal: Vector3 = (inv * candidato.basis.z).normalized()
+	for eixo in range(3):
+		if absf(normal[eixo]) > 0.9:
+			continue
+		var alcance: float = absf(eixo_x[eixo]) * METADE_LARGURA_PORTAL + absf(eixo_y[eixo]) * METADE_ALTURA_PORTAL
+		var margem: float = 0.02
+		var inferior: float = -metade[eixo] + alcance + margem + 0.001
+		var superior: float = metade[eixo] - alcance - margem - 0.001
+		if inferior > superior:
+			return candidato
+		local[eixo] = clampf(local[eixo], inferior, superior)
+	candidato.origin = forma.to_global(local)
+	return candidato
+
+
+# Checa a faixa imediatamente a frente da abertura, excluindo a superficie de suporte.
+# A pequena tolerancia inferior nas paredes preserva a entrada junto ao piso.
+func _portal_sem_obstrucao(candidato: Transform3D, superficie: StaticBody3D) -> bool:
+	var normal: Vector3 = candidato.basis.z.normalized()
+	var corte_inferior: float = 0.065 if absf(normal.y) < 0.1 and candidato.basis.y.y > 0.9 else 0.0
+	var caixa_teste := BoxShape3D.new()
+	caixa_teste.size = Vector3(2.0 * METADE_LARGURA_PORTAL - 0.004, 2.0 * METADE_ALTURA_PORTAL - corte_inferior - 0.004, 0.14)
+	var centro: Vector3 = candidato.origin + normal * 0.025 + candidato.basis.y * (corte_inferior * 0.5)
+	var query := PhysicsShapeQueryParameters3D.new()
+	query.shape = caixa_teste
+	query.transform = Transform3D(candidato.basis, centro)
+	query.exclude = [get_rid(), superficie.get_rid()]
+	if is_instance_valid(objeto_segurado):
+		query.exclude.append(objeto_segurado.get_rid())
+	query.collision_mask = raycast.collision_mask
+	query.collide_with_areas = false
+	var colisoes: Array[Dictionary] = get_world_3d().direct_space_state.intersect_shape(query, 64)
+	for colisao in colisoes:
+		# Bloqueia tambem geometria CSG, como a janela; blocos moveis nao impedem o tiro.
+		if not (colisao.get("collider") is RigidBody3D):
+			return false
+	return true
+
+
+# Busca limitada de posicoes proximas apenas se a abertura estiver obstruida.
+func _desencostar_de_obstrucoes(forma: CollisionShape3D, candidato: Transform3D, superficie: StaticBody3D) -> Transform3D:
+	if _portal_sem_obstrucao(candidato, superficie):
+		return candidato
+	var eixos: Array[Vector3] = [candidato.basis.x, -candidato.basis.x, candidato.basis.y, -candidato.basis.y]
+	for distancia in [0.05, 0.10, 0.15, 0.20, 0.25, 0.50, 0.75, 1.0, 1.25, 1.5]:
+		for eixo in eixos:
+			var tentativa: Transform3D = candidato
+			tentativa.origin += eixo * float(distancia)
+			tentativa = _ajustar_portal_na_superficie(forma, tentativa)
+			if absf(tentativa.basis.z.y) < 0.5 and tentativa.origin.y < 2.20:
+				continue
+			if not _portal_cabe_na_superficie(forma, tentativa):
+				continue
+			if _portal_sem_obstrucao(tentativa, superficie):
+				return tentativa
+	return candidato
+
+
 func _portal_cabe_na_superficie(
 	forma: CollisionShape3D,
 	candidato: Transform3D
@@ -274,7 +350,7 @@ func _portal_cabe_na_superficie(
 		* candidato.basis.z
 	).normalized()
 
-	var margem: float = 0.55
+	var margem: float = 0.02
 
 	for x in [-1.0, 1.0]:
 		for y in [-1.75, 1.75]:
@@ -285,15 +361,7 @@ func _portal_cabe_na_superficie(
 				if absf(normal_local[eixo]) > 0.9:
 					continue
 
-				var margem_eixo: float = margem
-
-				# Permite que a borda inferior do portal
-				# fique junto ao chão.
-				if eixo == 1 and absf(normal_local.y) < 0.1:
-					if local.y < 0.0:
-						margem_eixo = 0.44
-
-				if absf(local[eixo]) > metade[eixo] - margem_eixo:
+				if absf(local[eixo]) > metade[eixo] - margem:
 					return false
 
 	return true
@@ -367,10 +435,15 @@ func _cabe_na_abertura(
 		portal.global_transform.basis.y
 	) + MARGEM_TRAVESSIA
 
+	# Apenas a borda inferior de portais verticais recebe tolerancia.
+	var tolerancia_inferior: float = TOLERANCIA_PE_PORTAL if portal.global_transform.basis.y.y > 0.9 else 0.0
+
 	return (
 		absf(ponto_local.x) <= METADE_LARGURA_PORTAL - margem_x
 		and
-		absf(ponto_local.y) <= METADE_ALTURA_PORTAL - margem_y
+		ponto_local.y <= METADE_ALTURA_PORTAL - margem_y
+		and
+		ponto_local.y >= -(METADE_ALTURA_PORTAL - margem_y + tolerancia_inferior)
 	)
 
 func _trajetoria_valida(
@@ -578,6 +651,11 @@ func _limitar_movimento_na_abertura(
 	# Pequena tolerância para evitar erros numéricos.
 	limite_x -= 0.001
 	limite_y -= 0.001
+	var tolerancia_entrada: float = TOLERANCIA_PE_PORTAL if base.y.y > 0.9 else 0.0
+	var tolerancia_saida: float = TOLERANCIA_PE_PORTAL if outro.global_transform.basis.y.y > 0.9 else 0.0
+	var inferior_entrada: float = METADE_ALTURA_PORTAL - _extensao_capsula(base.y) - MARGEM_TRAVESSIA + tolerancia_entrada
+	var inferior_saida: float = METADE_ALTURA_PORTAL - _extensao_capsula(outro.global_transform.basis.y) - MARGEM_TRAVESSIA + tolerancia_saida
+	var limite_y_inferior: float = minf(inferior_entrada, inferior_saida) - 0.001
 
 	var destino: Vector3 = local + v_local * delta
 
@@ -586,7 +664,7 @@ func _limitar_movimento_na_abertura(
 	)
 
 	var destino_y: float = clampf(
-		destino.y, -limite_y, limite_y
+		destino.y, -limite_y_inferior, limite_y
 	)
 
 	# Restringe apenas as componentes tangenciais.
@@ -851,7 +929,14 @@ func _calcular_destino_segurar_atraves_de_portais() -> Dictionary:
 	return {"destino": origem_olhos + dir_norm * distancia_livre, "portal_entrada": null}
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
+	if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+		var olhar := Input.get_vector("olhar_esquerda", "olhar_direita", "olhar_cima", "olhar_baixo")
+		if olhar.length_squared() > 0.001:
+			rotate_y(-olhar.x * SENSIBILIDADE_CONTROLE * delta)
+			camera_pivot.rotate_x(-olhar.y * SENSIBILIDADE_CONTROLE * delta)
+			camera_pivot.rotation.x = clamp(camera_pivot.rotation.x, deg_to_rad(-89), deg_to_rad(89))
+
 	camera.position = posicao_camera_nominal
 	if not is_instance_valid(portal_em_travessia):
 		return

@@ -27,22 +27,15 @@ global uniform vec3 corte_b_cam4;
 varying vec3 pos_mundo;
 varying vec3 normal_mundo;
 
-bool mesma_pos(vec3 a, vec3 b) {
-	return distance(a, b) < 0.05;
-}
-
 void vertex() {
 	pos_mundo = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	normal_mundo = normalize(MODEL_NORMAL_MATRIX * NORMAL);
 }
 
 void fragment() {
-	vec3 cam = CAMERA_POSITION_WORLD;
-
 	// Quem está renderizando é uma das câmeras da cadeia do Portal A (qualquer nível de recursão)?
 	// Todas elas olham para fora do Portal B, então cortam tudo que está atrás do plano do Portal B.
-	if (length(corte_a_normal) > 0.1 && (mesma_pos(cam, corte_a_cam) || mesma_pos(cam, corte_a_cam2)
-			|| mesma_pos(cam, corte_a_cam3) || mesma_pos(cam, corte_a_cam4))) {
+	if (length(corte_a_normal) > 0.1 && (CAMERA_VISIBLE_LAYERS & 262144u) != 0u) {
 		float dist_a = dot(pos_mundo - corte_a_pos, normalize(corte_a_normal));
 		if (dist_a < -0.02) {
 			discard;
@@ -50,8 +43,7 @@ void fragment() {
 	}
 
 	// Idem para a cadeia do Portal B (corta atrás do Portal A)
-	if (length(corte_b_normal) > 0.1 && (mesma_pos(cam, corte_b_cam) || mesma_pos(cam, corte_b_cam2)
-			|| mesma_pos(cam, corte_b_cam3) || mesma_pos(cam, corte_b_cam4))) {
+	if (length(corte_b_normal) > 0.1 && (CAMERA_VISIBLE_LAYERS & 524288u) != 0u) {
 		float dist_b = dot(pos_mundo - corte_b_pos, normalize(corte_b_normal));
 		if (dist_b < -0.02) {
 			discard;

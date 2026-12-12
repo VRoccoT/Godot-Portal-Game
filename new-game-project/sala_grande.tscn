@@ -11,6 +11,8 @@
 [ext_resource type="Texture2D" path="res://Ceu/AllSkyFree_Sky_ClearBlueSky_Equirect.png" id="10_allsky"]
 [ext_resource type="Shader" path="res://JanelaComCorte.gdshader" id="11_janela"]
 
+[ext_resource type="PackedScene" path="res://MenuControles.tscn" id="12_menu"]
+
 [sub_resource type="ShaderMaterial" id="clip_0"]
 shader = ExtResource("8_clipping")
 shader_parameter/cor_albedo = Color(0.68, 0.72, 0.80, 1)
@@ -478,3 +480,5 @@ id_portal = "B"
 
 [node name="Bloco" parent="." instance=ExtResource("9_bloco")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 1.3, 2)
+
+[node name="MenuControles" parent="." instance=ExtResource("12_menu")]

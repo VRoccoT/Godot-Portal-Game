@@ -1,0 +1,43 @@
+[gd_scene format=3 uid="uid://dhna73skdi5lq"]
+
+[ext_resource type="Script" uid="uid://cc76jqnsrgc0o" path="res://MenuControles.gd" id="1_g8xs1"]
+
+[node name="CanvasLayer" type="CanvasLayer" unique_id=1977858522]
+process_mode = 3
+layer = 10
+script = ExtResource("1_g8xs1")
+
+[node name="PanelContainer" type="PanelContainer" parent="." unique_id=34922423]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="VBoxContainer" type="VBoxContainer" parent="PanelContainer" unique_id=2083404836]
+layout_mode = 2
+alignment = 1
+
+[node name="Controles" type="Label" parent="PanelContainer/VBoxContainer" unique_id=1158235632]
+layout_mode = 2
+text = "PORTAL3D — CONTROLES"
+horizontal_alignment = 1
+
+[node name="HBoxContainer" type="HBoxContainer" parent="PanelContainer/VBoxContainer" unique_id=2037388196]
+layout_mode = 2
+
+[node name="LblTeclado" type="RichTextLabel" parent="PanelContainer/VBoxContainer/HBoxContainer" unique_id=410426453]
+layout_mode = 2
+size_flags_horizontal = 3
+fit_content = true
+scroll_active = false
+
+[node name="LblControle" type="RichTextLabel" parent="PanelContainer/VBoxContainer/HBoxContainer" unique_id=872943729]
+layout_mode = 2
+size_flags_horizontal = 3
+fit_content = true
+scroll_active = false
+
+[node name="BtnJogar" type="Button" parent="PanelContainer/VBoxContainer" unique_id=131189923]
+layout_mode = 2
+text = "JOGAR (Enter / A)"
