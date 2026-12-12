@@ -1,8 +1,8 @@
-# Portal3D — Integração técnica das frentes
+# Portal3D - Integração técnica das frentes
 
-Projeto acadêmico da disciplina PSI3572 — Computação Visual, Escola Politécnica da USP, 2026.
+Projeto acadêmico da disciplina PSI3572 - Computação Visual, Escola Politécnica da USP, 2026.
 
-**Branch:** `integration/portal3d` · **Referência técnica:** [8f0109e](https://github.com/VRoccoT/Godot-Portal-Game/tree/8f0109e1b9d8a5a31ea54cfe6d17e9abb9431b70).
+**Branch:** `integration/portal3d` - **Referência técnica:** [8f0109e](https://github.com/VRoccoT/Godot-Portal-Game/tree/8f0109e1b9d8a5a31ea54cfe6d17e9abb9431b70).
 
 **Frente / autoria registrada no Git:** Cauê Junji Tamagusku (`CaJunTama`), integrando contribuições dos quatro integrantes.
 
@@ -17,7 +17,7 @@ Reunir as soluções de física, visualização, recursão e cenário em uma imp
 ## Implementação
 
 - `jogador.gd`: controlador de cápsula, movimento com aceleração/controle aéreo, validação de trajetória, travessia pelo centro do plano e restauração de colisões. Manipulação do cubo com controle linear/angular, verificação de folga e gestão de estado de retenção.
-- `portal.gd`: recursão de 1 a 4 níveis (padrão 3), escalas 0,75 / 0,50 / 0,35 / 0,25, culling de cadeias, transformação das velocidades e compensação localizada de elevação em travessias piso–piso. A `Area3D` trata corpos rígidos; o jogador tem controle próprio.
+- `portal.gd`: recursão de 1 a 4 níveis (padrão 3), escalas 0,75 / 0,50 / 0,35 / 0,25, culling de cadeias, transformação das velocidades e compensação localizada de elevação em travessias piso-piso. A `Area3D` trata corpos rígidos; o jogador tem controle próprio.
 - `CenarioComCorte.gdshader` / `JanelaComCorte.gdshader`: recorte de fragmentos, materiais texturizados e transparência da janela.
 - `sala_grande.tscn`: arena com colisores independentes, plataformas ampliadas, cobertura parcial, janela com abertura circular e céu; a janela permite disparo através da abertura, mas não recebe portais.
 - `Personagem/` e `Ceu/`: acabamento visual e recursos com créditos. O cubo ainda não recebeu nesta branch a textura específica da Final.
