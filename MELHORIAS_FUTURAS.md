@@ -1,4 +1,4 @@
-# Portal3D — Melhorias, limitações e evolução futura
+# Portal3D - Melhorias, limitações e evolução futura
 
 Registro técnico evolutivo da branch `release/portal3d`, com revisão de código no commit [`09023cfe573698c903af210f85f97e0fba8de417`](https://github.com/VRoccoT/Godot-Portal-Game/tree/09023cfe573698c903af210f85f97e0fba8de417). Preserva as cinco propostas iniciais e acrescenta uma avaliação de engenharia. Não são requisitos da entrega acadêmica (`Final`) nem funcionalidades já implementadas.
 
@@ -17,36 +17,36 @@ Registro técnico evolutivo da branch `release/portal3d`, com revisão de códig
 | M03 | Pegar e manipular objetos através dos portais | Alta | Média | Proposta |
 | M04 | Propagação de luz através dos portais | Média | Muito alta | Pesquisa |
 | M05 | Portais em superfícies transparentes (janela) | Média | Alta | Limitação conhecida |
-| M06 | Instrumentação e diagnóstico de travessias | Alta | Baixa–média | Proposta; deriva observada |
+| M06 | Instrumentação e diagnóstico de travessias | Alta | Baixa-média | Proposta; deriva observada |
 | M07 | Passo físico e conservação da velocidade/energia | Alta | Alta | Limitação conhecida |
 | M08 | Colisões robustas para formas e travessias parciais | Alta | Alta | Risco identificado por leitura do código |
 | M09 | Sobreposição de portais e identificação da face | Alta | Média | Limitação demonstrável no código; caso a reproduzir |
-| M10 | Posicionamento por geometria local e feedback | Média | Média–alta | Limitação de escopo |
+| M10 | Posicionamento por geometria local e feedback | Média | Média-alta | Limitação de escopo |
 | M11 | Plano de recorte e projeção das câmeras virtuais | Alta | Alta | Aproximação existente |
-| M12 | Recursão e resolução adaptativas | Alta | Média–alta | Oportunidade de otimização |
-| M13 | Consistência de cor, profundidade e sombras | Média | Média–alta | Risco de qualidade a investigar |
+| M12 | Recursão e resolução adaptativas | Alta | Média-alta | Oportunidade de otimização |
+| M13 | Consistência de cor, profundidade e sombras | Média | Média-alta | Risco de qualidade a investigar |
 | M14 | Testes de regressão e benchmarks reproduzíveis | Alta | Média | Processo a melhorar |
 | M15 | Modularização e fonte única de parâmetros | Alta | Média | Dívida técnica constatada |
-| M16 | Generalização da interação e dos objetos | Média | Média–alta | Limitação de escopo |
+| M16 | Generalização da interação e dos objetos | Média | Média-alta | Limitação de escopo |
 | M17 | Orientação livre e gravidade alternativa | Baixa | Muito alta | Expansão opcional; decisão atual preservada |
-| M18 | Suportes inclinados, móveis e geometria arbitrária | Média | Alta–muito alta | Expansão de escopo |
+| M18 | Suportes inclinados, móveis e geometria arbitrária | Média | Alta-muito alta | Expansão de escopo |
 | M19 | Múltiplos pares e grafo de portais | Baixa | Muito alta | Expansão arquitetural |
-| M20 | Demonstração, usabilidade e acessibilidade | Média | Baixa–média | Pendência e proposta |
-| M21 | Design de níveis, mecanismos e acabamento audiovisual | Baixa | Média–alta | Expansão opcional |
+| M20 | Demonstração, usabilidade e acessibilidade | Média | Baixa-média | Pendência e proposta |
+| M21 | Design de níveis, mecanismos e acabamento audiovisual | Baixa | Média-alta | Expansão opcional |
 | M22 | Som, raios e outros fenômenos através dos portais | Baixa | Alta | Pesquisa/expansão |
-| M23 | Distribuição, documentação e procedência dos recursos | Alta | Baixa–média | Pendência documental confirmada |
+| M23 | Distribuição, documentação e procedência dos recursos | Alta | Baixa-média | Pendência documental confirmada |
 
 ## Detalhamento das propostas
 
-### M01 — Continuidade da visão
+### M01 - Continuidade da visão
 
 **Motivação:** pequenas descontinuidades perceptíveis durante o teletransporte, inclusive em travessias repetidas. A câmera recebe um ajuste próximo à abertura e o jogador é reposicionado com folga de colisão na saída. Esses mecanismos podem gerar descontinuidade visual; a contribuição de cada um deve ser medida antes de alterar a física.
 
 **Proposta:** investigar a transição da câmera entre referenciais, o plano near, o instante de cruzamento e a separação entre posição visual e posição física. Avaliar renderização com recorte no plano de saída e transição de câmera consistente com a transformação espacial. Não simplesmente interpolar entre pontos distantes do cenário, eliminar a folga de segurança ou recentralizar o jogador.
 
-**Critério de conclusão:** transição visual contínua nas travessias parede–parede, parede–chão e chão–teto, sem passagem indevida por paredes, alterações artificiais de trajetória ou perda da orientação e velocidade esperadas. Considerar a decisão existente de manter o personagem vertical.
+**Critério de conclusão:** transição visual contínua nas travessias parede-parede, parede-chão e chão-teto, sem passagem indevida por paredes, alterações artificiais de trajetória ou perda da orientação e velocidade esperadas. Considerar a decisão existente de manter o personagem vertical.
 
-### M02 — Renderização parcial durante a travessia
+### M02 - Renderização parcial durante a travessia
 
 **Motivação:** representar visualmente um objeto ou personagem enquanto ocupa os dois espaços conectados. A tolerância de clipping do cubo corrige o desaparecimento de faces junto à superfície, mas não implementa por si só essa representação simultânea.
 
@@ -54,7 +54,7 @@ Registro técnico evolutivo da branch `release/portal3d`, com revisão de códig
 
 **Critério de conclusão:** cubo visível parcialmente em ambos os portais durante a passagem, inclusive quando segurado; ausência de desaparecimento prematuro, duplicação integral ou corpos físicos duplicados. Verificar também o personagem quando observado através de um portal.
 
-### M03 — Pegar o bloco do outro lado do portal
+### M03 - Pegar o bloco do outro lado do portal
 
 **Motivação:** permitir iniciar a interação com um objeto observado através da abertura sem atravessar o portal. O transporte de um cubo já segurado é uma funcionalidade existente e deve ser preservado.
 
@@ -62,7 +62,7 @@ Registro técnico evolutivo da branch `release/portal3d`, com revisão de códig
 
 **Critério de conclusão:** pegar, mover e soltar o cubo através do portal sem atravessar fisicamente a abertura; respeitar obstáculos e alcance, inclusive quando o par é desativado.
 
-### M04 — Propagação de luz através dos portais
+### M04 - Propagação de luz através dos portais
 
 **Motivação:** uma conexão espacial ideal deveria permitir que raios luminosos cruzassem a abertura. A renderização por câmeras virtuais representa o cenário de destino, mas não equivale ao transporte de energia luminosa entre regiões.
 
@@ -70,7 +70,7 @@ Registro técnico evolutivo da branch `release/portal3d`, com revisão de códig
 
 **Critério de conclusão:** uma fonte de luz de um lado ilumina a região de saída de forma coerente com a posição, orientação e abertura dos portais; o efeito deixa de existir ao desativar o par e respeita obstáculos. Medir o impacto no desempenho.
 
-### M05 — Portal na janela
+### M05 - Portal na janela
 
 **Motivação:** ampliar o conjunto de superfícies elegíveis. A janela atual possui transparência e uma abertura circular que permite disparar através dela, mas não aceita o posicionamento de portais.
 
@@ -78,7 +78,7 @@ Registro técnico evolutivo da branch `release/portal3d`, com revisão de códig
 
 **Critério de conclusão:** posicionar e atravessar um portal em uma região válida da janela, com visualização correta de ambos os lados, preservando a transparência e a colisão fora da abertura e o comportamento da abertura circular existente.
 
-### M06 — Instrumentação e diagnóstico de travessias
+### M06 - Instrumentação e diagnóstico de travessias
 
 **Motivação:** desvios laterais em travessias repetidas e pequenas subidas ao sair de portais verticais foram observados. Não está demonstrado que sejam erros numéricos ou de transformação: centros e orientações distintos também geram deslocamentos e rotações acumulados.
 
@@ -86,15 +86,15 @@ Registro técnico evolutivo da branch `release/portal3d`, com revisão de códig
 
 **Aceitação:** em testes controlados, explicar o deslocamento observado pela transformação esperada ou identificar o resíduo introduzido pelo controlador. Não aplicar alinhamento automático nem recentralizar o jogador para mascarar diferenças.
 
-### M07 — Passo físico e conservação da velocidade/energia
+### M07 - Passo físico e conservação da velocidade/energia
 
-**Motivação:** em `_finalizar_travessia`, o jogador é reposicionado no ponto de cruzamento interpolado e depois transportado com uma distância mínima de saída (0,55 m na parede; 1,05 m em superfícies horizontais). O bloco tem deslocamento fixo de 0,65 m. A compensação de energia atual trata especificamente o caso piso–piso. São aproximações úteis para evitar colisões, não uma simulação contínua completa.
+**Motivação:** em `_finalizar_travessia`, o jogador é reposicionado no ponto de cruzamento interpolado e depois transportado com uma distância mínima de saída (0,55 m na parede; 1,05 m em superfícies horizontais). O bloco tem deslocamento fixo de 0,65 m. A compensação de energia atual trata especificamente o caso piso-piso. São aproximações úteis para evitar colisões, não uma simulação contínua completa.
 
 **Abordagem:** usar detecção varrida do cruzamento, calcular o restante do passo e aplicá-lo no destino com consultas de colisão; determinar a distância de saída pelo suporte real da forma e obstáculos. Investigar energia potencial e impulso sem impor conservação global ingênua: a conexão entre alturas diferentes permite ganho ou perda de energia gravitacional na região percorrida. Tratar separadamente a energia artificial de reposicionamentos. Testar velocidades altas, saídas próximas de outra superfície e múltiplas travessias no mesmo passo com limite de segurança.
 
 **Aceitação:** ausência de tunneling e de impulsos artificiais indevidos nos testes, comparação analítica da transformação de velocidade e das correções; preservar a resposta já validada de jogador e cubo.
 
-### M08 — Colisões robustas para formas e travessias parciais
+### M08 - Colisões robustas para formas e travessias parciais
 
 **Motivação:** a travessia do cubo livre usa sobreposição de `Area3D`, limites do centro (1,05 e 1,80 m), limiar de z e cooldown de 0,15 s. Esses critérios não descrevem todo o volume de um objeto orientado, nem garantem por si só que ele cruza na direção correta. A exceção de colisão desativa a colisão com o corpo de suporte, não apenas com a abertura. São pontos a testar, não falhas reproduzidas nesta revisão.
 
@@ -102,7 +102,7 @@ Registro técnico evolutivo da branch `release/portal3d`, com revisão de códig
 
 **Aceitação:** cubos rotacionados, corpos maiores que a abertura, múltiplos objetos, alta velocidade e tentativas de atravessar fora da moldura; sem passagens indevidas, objetos presos, duplicação de impulso ou colisões desativadas permanentemente.
 
-### M09 — Sobreposição de portais e identificação da face
+### M09 - Sobreposição de portais e identificação da face
 
 **Motivação:** `_atirar_portal` só chama `_portais_sobrepostos` quando os dois portais compartilham a mesma `superficie`. O SAT atual testa eixos tangenciais, sem verificar coplanaridade ou a identidade da face. Em faces opostas de um mesmo BoxShape3D, duas projeções coincidentes podem ser rejeitadas embora ocupem planos diferentes. Em suportes distintos com bordas vizinhas, sobreposição espacial não é testada pelo mesmo mecanismo.
 
@@ -110,7 +110,7 @@ Registro técnico evolutivo da branch `release/portal3d`, com revisão de códig
 
 **Aceitação:** impedir sobreposição na mesma face, permitir pares válidos em faces opostas de um bloco e avaliar contatos junto a quinas ou entre suportes diferentes. Confirmar o comportamento no Godot antes de classificar como bug observado.
 
-### M10 — Posicionamento por geometria local e feedback
+### M10 - Posicionamento por geometria local e feedback
 
 **Motivação:** o suporte elegível é atualmente um StaticBody3D com filho `CollisionShape3D` do tipo BoxShape3D. A altura mínima absoluta de 2,20 m para candidatos verticais não expressa a altura local de pisos/plataformas. A busca usa quatro direções e distâncias discretas até 1,5 m; não garante a solução mais próxima e pode rejeitar uma alternativa diagonal válida.
 
@@ -118,7 +118,7 @@ Registro técnico evolutivo da branch `release/portal3d`, com revisão de códig
 
 **Aceitação:** suportes pequenos, plataformas em alturas diferentes, cantos e obstruções diagonais; feedback confiável e nenhuma posição fora do suporte.
 
-### M11 — Plano de recorte e projeção das câmeras virtuais
+### M11 - Plano de recorte e projeção das câmeras virtuais
 
 **Motivação:** o recorte usa plano near dinâmico (calculado com os quatro cantos) e `discard` de fragmentos no plano de saída. O plano visual fica 5 cm à frente do suporte; a tolerância do cubo de 6 cm corrige um defeito observado, mas é um ajuste localizado. O near convencional é perpendicular à direção de visão, não necessariamente ao plano de saída.
 
@@ -126,7 +126,7 @@ Registro técnico evolutivo da branch `release/portal3d`, com revisão de códig
 
 **Aceitação:** comparar capturas de referência em ângulos rasantes, câmera próxima, cubo encostado, janela e recursão. Sem faces indevidamente cortadas nem geometria atrás da abertura visível.
 
-### M12 — Recursão e resolução adaptativas
+### M12 - Recursão e resolução adaptativas
 
 **Motivação:** a versão atual possui 1 a 4 níveis por portal, padrão 3, escalas 0,75/0,50/0,35/0,25 e culling conservador. Com duas cadeias de três níveis há até seis SubViewports ativos, além da câmera principal. O custo varia com cobertura na tela, profundidade, resolução e hardware. A versão anterior otimizada teve cerca de 25 FPS em recursão no teste relatado; não é um benchmark universal nem medição atual.
 
@@ -134,15 +134,15 @@ Registro técnico evolutivo da branch `release/portal3d`, com revisão de códig
 
 **Aceitação:** ganho mensurável em frame time (mediana e percentis) nos mesmos cenários, sem regressões de recursão, atraso visível ou cintilação. Metas de FPS definidas após medir hardware/resolução.
 
-### M13 — Consistência de cor, profundidade e sombras
+### M13 - Consistência de cor, profundidade e sombras
 
-**Motivação:** as telas de portal usam SCREEN_UV e conversão sRGB–linear; os materiais internos e o ambiente das câmeras são configurados para reduzir diferenças de exposição. Há correções empíricas de cor e o recorte por fragmento pode afetar passes de sombra/profundidade de maneira distinta. Transparência e oclusão também exigem cuidado.
+**Motivação:** as telas de portal usam SCREEN_UV e conversão sRGB-linear; os materiais internos e o ambiente das câmeras são configurados para reduzir diferenças de exposição. Há correções empíricas de cor e o recorte por fragmento pode afetar passes de sombra/profundidade de maneira distinta. Transparência e oclusão também exigem cuidado.
 
 **Abordagem:** estabelecer referências de cor e luminância na visão direta e em níveis recursivos, verificar configuração HDR/tone mapping/espaço de cor, investigar sombras do personagem e cubo na abertura e ordenar passes transparentes. Avaliar redução da projeção triplanar em superfícies cuja UV já seja adequada somente após perfilamento.
 
 **Aceitação:** diferenças visuais medidas ou justificadas, sem acúmulo de mudanças de cor por nível, sem sombras/oclusão incorretas nos casos de referência.
 
-### M14 — Testes de regressão e benchmarks reproduzíveis
+### M14 - Testes de regressão e benchmarks reproduzíveis
 
 **Motivação:** foram realizados muitos testes manuais e os seis testes gerais passaram em clone limpo antes da correção final do clipping do cubo; os quatro testes direcionados do clipping também passaram. Não há evidência de uma suíte automatizada na revisão dos arquivos principais. Alterações sucessivas podem reintroduzir erros já resolvidos.
 
@@ -150,7 +150,7 @@ Registro técnico evolutivo da branch `release/portal3d`, com revisão de códig
 
 **Aceitação:** procedimento documentado e repetível em clone limpo; regressões conhecidas detectáveis sem depender apenas de observação subjetiva. Não afirmar suporte a outro hardware/SO sem testes.
 
-### M15 — Modularização e fonte única de parâmetros
+### M15 - Modularização e fonte única de parâmetros
 
 **Motivação:** `jogador.gd` tem 957 linhas e reúne input, movimento, posicionamento, travessia, consulta de colisões e retenção do cubo. `portal.gd` tem 417 linhas e reúne renderização, estado e transporte físico. Dimensões e tolerâncias (por exemplo 1,0/1,75/0,05) aparecem em diferentes scripts e shaders. Os globais de posição das câmeras (`corte_*_cam*`) ainda são atualizados e declarados apesar de o clipping atual identificar câmeras por máscara.
 
@@ -158,7 +158,7 @@ Registro técnico evolutivo da branch `release/portal3d`, com revisão de códig
 
 **Aceitação:** parâmetros não divergentes, componentes reutilizáveis em cenas de teste, responsabilidades claras e resultados equivalentes ao baseline validado.
 
-### M16 — Generalização da interação e dos objetos
+### M16 - Generalização da interação e dos objetos
 
 **Motivação:** a retenção foi ajustada para o cubo de lado 0,8 m e usa raios/folgas fixos (0,693 e 0,72 m), controle angular e restauração de gravidade 1,0 e amortecimento angular 0,0 ao soltar. Essas escolhas funcionam para o objeto atual, mas não são gerais. A aquisição inicial usa raycast direto; M03 trata a interação remota.
 
@@ -166,7 +166,7 @@ Registro técnico evolutivo da branch `release/portal3d`, com revisão de códig
 
 **Aceitação:** objetos de tamanhos/massas diferentes, retenção, soltura e transporte através de portais sem alterações permanentes de propriedades físicas ou interpenetração.
 
-### M17 — Orientação livre e gravidade alternativa
+### M17 - Orientação livre e gravidade alternativa
 
 **Motivação:** o jogador permanece vertical; a câmera é reconstruída em yaw/pitch com pitch limitado. Isso favorece o controle e simplifica a cápsula, mas não preserva todo o roll em transformações arbitrárias.
 
@@ -174,7 +174,7 @@ Registro técnico evolutivo da branch `release/portal3d`, com revisão de códig
 
 **Aceitação:** modo escolhido explicitamente, controle estável após travessias e compatibilidade com o modo existente. Testar rotações arbitrárias de forma separada.
 
-### M18 — Suportes inclinados, móveis e geometria arbitrária
+### M18 - Suportes inclinados, móveis e geometria arbitrária
 
 **Motivação:** o ambiente atual utiliza principalmente superfícies estáticas retangulares; suportes dinâmicos ou malhas complexas extrapolam o contrato de posicionamento e colisão. M05 é um caso específico.
 
@@ -182,15 +182,15 @@ Registro técnico evolutivo da branch `release/portal3d`, com revisão de códig
 
 **Aceitação:** rampas, superfícies em diferentes orientações e, em etapa posterior, plataformas móveis; encaixe estável, renderização consistente e travessia segura.
 
-### M19 — Múltiplos pares e grafo de portais
+### M19 - Múltiplos pares e grafo de portais
 
-**Motivação:** as cadeias A/B e camadas reservadas 10–19 foram concebidas para dois portais e até quatro níveis. Mais pares exigiriam distinguir cada caminho de recursão, não apenas o identificador A/B; o limite de camadas não escala indefinidamente.
+**Motivação:** as cadeias A/B e camadas reservadas 10-19 foram concebidas para dois portais e até quatro níveis. Mais pares exigiriam distinguir cada caminho de recursão, não apenas o identificador A/B; o limite de camadas não escala indefinidamente.
 
 **Abordagem:** gerenciador de conexões e árvore/grafo de visibilidade por câmera, orçamento global de renderização e identificadores de recorte escaláveis. Definir vínculos direcionais ou bidirecionais e evitar ciclos não limitados de raycasts e renderização. Reutilizar módulos de M15.
 
 **Aceitação:** três ou mais pares em cena, caminhos recursivos distintos, pareamento e desativação consistentes, limites de memória e tempo previsíveis.
 
-### M20 — Demonstração, usabilidade e acessibilidade
+### M20 - Demonstração, usabilidade e acessibilidade
 
 **Motivação:** menu inicial/pausa e controles de teclado/mouse foram validados, mas o gamepad ainda não foi testado fisicamente. O usuário não recebe necessariamente indicação clara do motivo de disparos rejeitados.
 
@@ -198,7 +198,7 @@ Registro técnico evolutivo da branch `release/portal3d`, com revisão de códig
 
 **Aceitação:** executar toda a demonstração com teclado/mouse e gamepad testado; configurações previsíveis e recuperação de posições inválidas. Não declarar compatibilidade universal.
 
-### M21 — Design de níveis, mecanismos e acabamento audiovisual
+### M21 - Design de níveis, mecanismos e acabamento audiovisual
 
 **Motivação:** a arena serve para demonstrar a tecnologia; uma expansão para jogo exigiria objetivos e progressão próprios.
 
@@ -206,7 +206,7 @@ Registro técnico evolutivo da branch `release/portal3d`, com revisão de códig
 
 **Aceitação:** níveis com objetivos verificáveis, soluções jogáveis e cenas de teste preservadas; efeitos não ocultam erros gráficos nem reduzem indevidamente a legibilidade.
 
-### M22 — Som, raios e outros fenômenos através dos portais
+### M22 - Som, raios e outros fenômenos através dos portais
 
 **Motivação:** além da luz (M04), uma conexão espacial pode transportar raios de interação, projéteis, lasers e som. A arquitetura atual não generaliza todos esses caminhos.
 
@@ -214,7 +214,7 @@ Registro técnico evolutivo da branch `release/portal3d`, com revisão de códig
 
 **Aceitação:** caminhos visualmente e geometricamente coerentes, efeito desativado quando o par é fechado e custo limitado em ciclos.
 
-### M23 — Distribuição, documentação e procedência dos recursos
+### M23 - Distribuição, documentação e procedência dos recursos
 
 **Motivação:** README remoto no commit de referência ainda diz que a validação em clone limpo está pendente, embora os seis testes tenham passado; a correção posterior do clipping teve testes direcionados. A textura do cubo foi gerada por IA, mas ferramenta e termos não estão confirmados. A branch `Final` é a entrega, `main` permanece padrão histórica e `release/portal3d` é a consolidação posterior.
 

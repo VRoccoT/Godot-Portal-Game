@@ -1,6 +1,6 @@
-# Portal3D — Renderização de Portais e Transformações Espaciais em Tempo Real
+# Portal3D - Renderização de Portais e Transformações Espaciais em Tempo Real
 
-Projeto acadêmico da disciplina PSI3572 — Computação Visual, Escola Politécnica da Universidade de São Paulo (2026).
+Projeto acadêmico da disciplina PSI3572 - Computação Visual, Escola Politécnica da Universidade de São Paulo (2026).
 
 **Integrantes:** Alexandre Kei Murata, Cauê Junji Tamagusku, Enzo Gevartosky e Vinicius Rocco Testa.
 
