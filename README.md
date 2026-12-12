@@ -1,8 +1,8 @@
-# Portal3D — Renderização recursiva
+# Portal3D - Renderização recursiva
 
-Projeto acadêmico da disciplina PSI3572 — Computação Visual, Escola Politécnica da USP, 2026.
+Projeto acadêmico da disciplina PSI3572 - Computação Visual, Escola Politécnica da USP, 2026.
 
-**Branch:** `portal-recursivo` · **Referência técnica:** [5d45467](https://github.com/VRoccoT/Godot-Portal-Game/tree/5d45467db49ec95deb7445d81f46662047c09057).
+**Branch:** `portal-recursivo` - **Referência técnica:** [5d45467](https://github.com/VRoccoT/Godot-Portal-Game/tree/5d45467db49ec95deb7445d81f46662047c09057).
 
 **Frente / autoria registrada no Git:** Alexandre Kei Murata (`alekei-mrt`).
 
@@ -16,7 +16,7 @@ Permitir visualizar um portal através do outro em múltiplos níveis, evitando 
 
 ## Implementação
 
-`portal.gd` cria SubViewports, câmeras e telas por nível. `_mapear_para_saida` aplica sucessivamente a transformação espacial; `_bit_camada` reserva as camadas das telas (bits 10–17, índices a partir de zero). A câmera de um nível vê a tela seguinte e o cenário, em vez de amostrar a própria textura. O código permite de 1 a 4 níveis; as escalas lineares são 1,0 / 0,75 / 0,5 / 0,4. Há culling dos níveis internos por visibilidade e dimensionamento relativo ao viewport principal.
+`portal.gd` cria SubViewports, câmeras e telas por nível. `_mapear_para_saida` aplica sucessivamente a transformação espacial; `_bit_camada` reserva as camadas das telas (bits 10-17, índices a partir de zero). A câmera de um nível vê a tela seguinte e o cenário, em vez de amostrar a própria textura. O código permite de 1 a 4 níveis; as escalas lineares são 1,0 / 0,75 / 0,5 / 0,4. Há culling dos níveis internos por visibilidade e dimensionamento relativo ao viewport principal.
 
 `CenarioComCorte.gdshader` amplia a identificação por posição para as câmeras dos vários níveis. `portal.gdshader` acrescenta parâmetro de exposição para evitar alterações acumuladas. `project.godot` registra os parâmetros globais necessários. `jogador.gd` introduz `_intersectar_ignorando_blocos`, permitindo que o disparo ignore corpos rígidos.
 
