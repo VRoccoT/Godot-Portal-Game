@@ -1,8 +1,8 @@
-# Portal3D — Movimentação e abertura física
+# Portal3D - Movimentação e abertura física
 
-Projeto acadêmico da disciplina PSI3572 — Computação Visual, Escola Politécnica da USP, 2026.
+Projeto acadêmico da disciplina PSI3572 - Computação Visual, Escola Politécnica da USP, 2026.
 
-**Branch:** `feature/portal-collision` · **Referência técnica:** [9796e0f](https://github.com/VRoccoT/Godot-Portal-Game/tree/9796e0fa1a92eb709f13e5539e0162b884c9d310).
+**Branch:** `feature/portal-collision` - **Referência técnica:** [9796e0f](https://github.com/VRoccoT/Godot-Portal-Game/tree/9796e0fa1a92eb709f13e5539e0162b884c9d310).
 
 **Frente / autoria registrada no Git:** Cauê Junji Tamagusku (`CaJunTama`).
 
